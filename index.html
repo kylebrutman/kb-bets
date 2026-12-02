@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="description" content="KB Bets: daily NBA projections, best bets and player props.">
+<title>KB Bets</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sharp daily betting sheet
+   IDEA the arena scoreboard + bet slip: condensed numerals, orange ball accent
+   PICTURE "model vs market" dumbbell rail for all 11 games, plus the ranked bet slip
+   COLOUR white/ink ground, basketball orange #ee5a1f leads, value green, quiet greys
+   TYPE Barlow Condensed display + Barlow text
+   LAYOUT header; finding + slip beside rail chart on laptop; stacked on phone; then game cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--panel:light-dark(#f5f4f1,#18191c);--ink:light-dark(#121315,#f1efe9);--mute:light-dark(#62656b,#a3a6ad);--line:light-dark(#e3e1dc,#2a2c30);--or:#ee5a1f;--orsoft:light-dark(#fde6db,#3a2014);--go:light-dark(#0a7d45,#3fcf87);--gosoft:light-dark(#dff3e8,#123222);--warn:light-dark(#a15c00,#f0b45a);--mk:light-dark(#9a9ca1,#6f7278)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 10px;font-weight:800}
+h2{font-size:clamp(26px,3.2vw,34px);margin:0 0 6px;font-weight:700}
+h3{font-size:22px;margin:0;font-weight:700}
+.sub{color:var(--mute);margin:0 0 18px;max-width:68ch}
+header.top{border-bottom:1px solid var(--line);padding-block:14px;position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{font:800 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{color:var(--or)}
+.date{font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap}
+.hero{padding-block:clamp(24px,3.5vw,48px)}
+.grid2{display:grid;gap:clamp(20px,3vw,40px)}
+@media(min-width:980px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin:18px 0 22px}
+.fig1{border-top:3px solid var(--ink);padding-top:8px}
+.fig1 .num{font-size:40px;font-weight:800;display:block}
+.fig1 span{color:var(--mute);font-size:14px}
+.fig1 .num{color:var(--ink)}
+.fig1.hot{border-color:var(--or)}.fig1.hot .num{color:var(--or)}
+.slip{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.slip h3{background:var(--ink);color:var(--bg);padding:10px 14px;font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
+.slip h3 small{font:500 13px Barlow,sans-serif;opacity:.75}
+.pk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
+.pk .rk{font:800 22px "Barlow Condensed",sans-serif;color:var(--or)}
+.pk .lab{font-weight:700;font-size:17px}
+.pk .lab em{font-style:normal;font-weight:500;color:var(--mute);font-size:14px;margin-left:6px;white-space:nowrap}
+.pk .u{font:700 18px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.pk .meta{grid-column:2/4;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.evbar{flex:1;height:6px;background:var(--panel);border-radius:3px;overflow:hidden;max-width:180px}
+.evbar i{display:block;height:100%;background:var(--go)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--orsoft);color:var(--or);white-space:nowrap}
+.side{align-self:start}@media(min-width:980px){.side{position:sticky;top:84px}}
+.live{padding-block:16px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.lvh{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
+.lvh b{font:800 22px "Barlow Condensed",sans-serif}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--mk);display:inline-block}
+.pulse.on{background:#e0261b;animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse.on{animation:none}}
+#lvStatus{font-size:14px;color:var(--mute)}
+.recs{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+.recs div{font-size:13px;color:var(--mute)}
+.recs strong{font:800 20px "Barlow Condensed",sans-serif;color:var(--ink);margin-right:4px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr));gap:8px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:3px}
+.tile .s{font-size:12px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between}
+.tile .s.lv{color:#e0261b}
+.tile .r{display:flex;justify-content:space-between;font:700 18px "Barlow Condensed",sans-serif}
+.tile .r.lead{color:var(--ink)}.tile .r.trail{color:var(--mute)}
+.tile .bp{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.st2{font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.st2.W{background:var(--gosoft);color:var(--go)}.st2.L{background:var(--orsoft);color:var(--or)}.st2.P{background:var(--panel);color:var(--ink)}
+.res{margin-left:auto}
+.panel{background:var(--panel);border-radius:10px;padding:16px}
+.rail{display:grid;gap:2px}
+.rrow{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;align-items:center;gap:10px;height:34px}
+.rrow .m{font:700 16px "Barlow Condensed",sans-serif;white-space:nowrap}
+.rrow .d{font:700 15px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.track{position:relative;height:100%}
+.track .zero{position:absolute;left:50%;top:4px;bottom:4px;border-left:1px dashed var(--line)}
+.track .seg{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--orsoft);border-radius:2px}
+.dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%}
+.dot.mk{background:var(--bg);border:3px solid var(--mk)}
+.dot.kb{background:var(--or)}
+.axis{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;gap:10px;font-size:13px;color:var(--mute);margin-top:6px}
+.axis div{display:flex;justify-content:space-between}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:4px 0 12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+section.band{padding-block:clamp(28px,4vw,56px);border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card .when{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:baseline}
+.tm .n{font:700 22px "Barlow Condensed",sans-serif}
+.tm .n small{font:500 13px Barlow,sans-serif;color:var(--mute);margin-left:6px}
+.tm .sc{font:800 26px "Barlow Condensed",sans-serif;text-align:right}
+.tm .ml{font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
+.wp{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--panel)}
+.wp i{background:var(--ink)}.wp b{background:var(--or)}
+.wpl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;color:var(--mute);text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.e{color:var(--go);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--gosoft);color:var(--go);font-weight:700;font-size:14px;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.chip.pass{background:var(--panel);color:var(--mute);font-weight:600}
+details{font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--mute)}
+.inj{display:grid;gap:3px;margin-top:8px}
+.inj div{display:flex;justify-content:space-between;gap:10px}
+.st{font-size:12px;font-weight:700;padding:0 6px;border-radius:4px}
+.st.Out{background:var(--orsoft);color:var(--or)}.st.q{background:var(--panel);color:var(--warn)}
+.eng{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.method{display:grid;gap:24px}
+@media(min-width:860px){.method{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.method p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.props{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:14px}
+.pr{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}
+.pr .who{font:700 20px "Barlow Condensed",sans-serif}
+.pr .who small{font:500 13px Barlow,sans-serif;color:var(--mute);margin-left:6px}
+.pr .bet{font-weight:700;font-size:17px;margin-top:2px}
+.pr .bet span{color:var(--mute);font-weight:500}
+.pr .rk2{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--or);text-align:right}
+.pr .rk2 small{display:block;font:600 12px Barlow,sans-serif;color:var(--mute)}
+.hits{grid-column:1/3;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end}
+.hc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute)}
+.hc .col{width:100%;height:42px;background:var(--panel);border-radius:4px;position:relative;overflow:hidden}
+.hc .col i{position:absolute;left:0;right:0;bottom:0;background:var(--ink);opacity:.8}
+.hc .col i.hi{background:var(--go);opacity:1}
+.hc b{color:var(--ink);font-size:13px}
+.hc .col::after{content:"";position:absolute;left:0;right:0;border-top:1px dashed var(--or);bottom:var(--be)}
+.pmeta{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.pmeta strong{color:var(--ink)}
+.why{grid-column:1/3;font-size:14px;margin:0}
+a.tl,a.pl{color:inherit;text-decoration:none;border-bottom:1px dotted color-mix(in srgb,currentColor 45%,transparent)}
+a.tl:hover,a.pl:hover{color:var(--or);border-color:var(--or)}
+#sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sh-top{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:10px;z-index:2}
+.sh-top .bar{gap:12px}
+.back{font:600 15px Barlow,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.back:hover{border-color:var(--or)}
+.sh-hero{padding-block:24px 8px}
+.sh-hero .k{font-size:15px;color:var(--mute);font-weight:600}
+.sh-hero h1{margin:4px 0 6px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:16px 0 8px}
+.sgrid{display:grid;gap:18px;padding-block:16px 40px}
+@media(min-width:900px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.blk{border:1px solid var(--line);border-radius:12px;padding:16px}
+.blk h3{margin-bottom:4px}
+.blk .note{font-size:13px;color:var(--mute);margin:0 0 10px}
+.pb{display:grid;grid-template-columns:minmax(7em,9em) minmax(0,1fr) 4.2em 3.2em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.pb .tr{height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.pb .tr i{display:block;height:100%;border-radius:4px}
+.pb .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb .r{text-align:right;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+.zn{background:var(--panel);border-radius:8px;padding:8px 6px;text-align:center;font-size:12px;color:var(--mute)}
+.zn b{display:block;font:800 22px "Barlow Condensed",sans-serif;color:var(--ink)}
+.zn .acc{font-weight:700}
+.wide{grid-column:1/-1}
+.hist{height:150px}
+a.tile{color:var(--ink);text-decoration:none;cursor:pointer;transition:border-color .15s,transform .15s}
+a.tile:hover{border-color:var(--or);transform:translateY(-1px)}
+a.tile:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.tile .pv{font-size:12px;font-weight:700;color:var(--or);margin-top:2px}
+.pvb{display:inline-block;font-weight:700;color:var(--or);text-decoration:none;font-size:15px}
+.pvb:hover{text-decoration:underline}
+.mh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding-block:22px 8px}
+.mh .side{display:flex;flex-direction:column;gap:2px}
+.mh .side.r{text-align:right;align-items:flex-end}
+.mh a.ab{border-bottom:none;align-self:flex-start}.mh .side.r a.ab{align-self:flex-end}
+@media(max-width:600px){.mh .fn{display:none}}
+.mh .ab{font:800 clamp(40px,7vw,72px)/1 "Barlow Condensed",sans-serif}
+.mh .fr{font-size:15px;color:var(--mute)}
+.mh .mid{text-align:center;font:700 15px Barlow,sans-serif;color:var(--mute)}
+.mh .mid b{display:block;font:800 clamp(30px,5vw,48px)/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.story p{margin:0 0 10px;max-width:72ch}
+.tape .tr2{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(7em,10em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.tape .lab{text-align:center;color:var(--mute);font-size:13px}
+.tape .v{font-weight:700;font-variant-numeric:tabular-nums}
+.tape .v.r{text-align:right}
+.tape .bar{height:8px;background:var(--panel);border-radius:4px;overflow:hidden;display:flex}
+.tape .bar.l{justify-content:flex-end}
+.tape .bar i{display:block;height:100%;border-radius:4px;background:var(--mk)}
+.tape .bar i.w{background:var(--or)}
+.edges{display:grid;gap:10px}
+.edge{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.edge .who{font:800 15px "Barlow Condensed",sans-serif;background:var(--orsoft);color:var(--or);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.edge p{margin:0;font-size:15px}
+.kp2{display:grid;gap:8px}
+.kpl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kpl .n2{font-weight:700;font-size:16px}
+.kpl .s3{color:var(--mute);grid-column:1/3}
+@media(max-width:600px){.tape .tr2{grid-template-columns:3.6em minmax(0,1fr) 6.5em minmax(0,1fr) 3.6em}}
+.ptab td .eng{font-size:12px}
+@media(max-width:600px){.ptab td.wl .eng{display:none}.ptab th,.ptab td{padding:5px 3px}}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ptab td:first-child{font-weight:600}
+.ptab .pos,.ptab .neg{font-weight:700}
+.wl{white-space:nowrap}
+.flt{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.flt label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+.flt select{font:16px Barlow,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:42px}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:15px}
+.rs{font-weight:700;font-size:12px;padding:1px 7px;border-radius:4px}
+.rs.W{background:var(--gosoft);color:var(--go)}.rs.L{background:var(--orsoft);color:var(--or)}.rs.P,.rs.pend{background:var(--panel);color:var(--mute)}
+.cal{display:grid;gap:8px}
+.calr{display:grid;grid-template-columns:7em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.calr .tk{position:relative;height:14px;background:var(--panel);border-radius:7px}
+.calr .tk i{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--mk) 45%,transparent);border-radius:7px}
+.calr .tk b{position:absolute;top:-3px;width:4px;height:20px;margin-left:-2px;background:var(--or);border-radius:2px}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:14px}
+footer .bar{justify-content:space-between}
+.rt th,.rt td{padding:7px 8px}
+.pos{color:var(--go)}.neg{color:var(--or)}
+@media(max-width:600px){nav{display:none}.rrow,.axis{grid-template-columns:78px minmax(0,1fr) 54px;gap:6px}table{font-size:13px}th,td{padding:5px 4px}.fig1 .num{font-size:34px}}
+</style>
+
+<style>html,body{margin:0}</style></head><body>
+<header class="top band"><div class="wrap bar">
+  <a class="brand" href="#top" aria-label="KB Bets home">
+    <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#EE5A1F"/><path d="M8 14 Q19 32 8 50 M56 14 Q45 32 56 50" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(-1.5 0)"><g fill="#fff"><rect x="16" y="20" width="5" height="24"/><polygon points="20,33 29,20 35,20 25,34"/><polygon points="24,30 35,44 29,44 21,35"/><rect x="37" y="20" width="5" height="24"/></g><path d="M39 22.5 H44 A4.75 4.75 0 0 1 44 32 H39 M39 32 H44.5 A4.75 4.75 0 0 1 44.5 41.5 H39" stroke="#fff" stroke-width="5" fill="none"/></g></svg>
+    <b>KB Bets</b>
+  </a>
+  <nav><a href="#bets">Best bets</a><a href="#props">Props</a><a href="#slate">Slate</a><a href="#ratings">Ratings</a><a href="#performance">Performance</a><a href="#method">Method</a></nav>
+  <span class="date">Wed, Dec 2, 2026 · NBA</span>
+</div></header>
+
+<div class="band live" id="live"><div class="wrap">
+  <div class="lvh"><span class="pulse" id="pulse"></span><b>Live</b><span id="lvStatus">Tip-off 7:00 PM ET. Scores update hourly through the night.</span>
+    <div class="recs"><div><strong id="rBets">0-0</strong>tonight's bets <span id="rBu"></span></div><div><strong id="rProps">0-0</strong>props <span id="rPu"></span></div><div id="rSeasonW" hidden><strong id="rSeason"></strong>season</div></div></div>
+  <div class="board" id="board"></div>
+</div></div>
+
+<main id="top">
+<div class="band hero"><div class="wrap grid2">
+  <div id="bets">
+    <h1 id="headline">Today's card</h1>
+    <p class="sub" id="lede"></p>
+    <div class="figs" id="figs"></div>
+    <div class="slip"><h3>Bet slip <small>ranked by expected value</small></h3><div id="slip"></div></div>
+  </div>
+  <div class="side">
+    <h2 id="railTitle">Model vs market</h2>
+    <p class="sub" style="margin-bottom:6px">Projected home margin for every game. A gap between the dots is where the value is.</p>
+    <div class="legend"><span><i style="background:var(--or)"></i>KB projection</span><span><i style="border:3px solid var(--mk);box-sizing:border-box"></i>Market spread</span></div>
+    <div class="panel"><div class="rail" id="rail"></div>
+      <div class="axis"><span></span><div><span>Away by 16</span><span>Even</span><span>Home by 16</span></div><span style="text-align:right">KB−mkt</span></div>
+    </div>
+  </div>
+</div></div>
+
+<section class="band" id="props"><div class="wrap">
+  <h2 id="propsTitle">Top player props</h2>
+  <p class="sub" id="propsSub"></p>
+  <div class="props" id="propList"></div>
+</div></section>
+
+<section class="band" id="slate"><div class="wrap">
+  <h2>The slate</h2>
+  <p class="sub">All 11 games with the KB line, projected score, and injury-adjusted context. Lines as posted at 4:35 PM ET.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" id="ratings"><div class="wrap">
+  <h2>Power ratings, tonight's 22 teams</h2>
+  <p class="sub">Net points per 100 possessions against an average team. Record and shot-quality signals are blended, then tonight's injuries are subtracted.</p>
+  <div class="scroll"><table class="rt"><thead><tr><th>Team</th><th>Rec</th><th>Record net</th><th>Offense</th><th>Defense</th><th>Injuries</th><th>KB rating</th></tr></thead><tbody id="rt"></tbody></table></div>
+</div></section>
+
+<section class="band" id="performance"><div class="wrap">
+  <div class="phead"><div><h2 id="perfTitle">Model performance</h2><p class="sub" id="perfSub">Every KB bet is logged and graded. Results update live as games finish.</p></div><a class="back" href="#perf" style="text-decoration:none">Full history & trends →</a></div>
+  <div class="figs" id="perfFigs"></div>
+  <div class="grid2"><div class="blk"><h3>Profit over time</h3><p class="note">Cumulative units, all bets and props.</p><div class="fig hist" id="perfChart" style="height:190px"></div></div>
+  <div class="blk"><h3>By bet type</h3><div class="scroll" id="perfType"></div></div></div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+  <h2>How the numbers are made</h2>
+  <div class="method">
+    <div><h3>1 · Team rating</h3><p>Half from record (win% converted to net rating, shrunk toward average for small samples), half from Cleaning the Glass rotation data: eFG%, turnover rate, offensive rebounding and free-throw generation on offense; defensive rebounding, steals, blocks and foul rate on defense.</p></div>
+    <div><h3>2 · Injuries</h3><p>Each listed player is valued from usage × points per shot attempt, playmaking, turnovers and defensive events, scaled by minutes and the share of games he has played. Out counts 100%, doubtful 80%, questionable 40%, probable 10%. Source: Rotowire report as of Dec 2.</p></div>
+    <div><h3>3 · Pricing</h3><p>Margin = rating gap + 2.3 home court (−1 for PHI on a back-to-back), blended 65/35 with the market. Totals lean 40% off the market because this dataset has no pace. Cover odds use σ = 12.5 (sides) and 18 (totals). A bet needs 3%+ EV and a 1.5-point (side) or 3-point (total) edge.</p></div>
+  </div>
+</div></section>
+</main>
+
+<div id="sheet" hidden><div class="sh-top band"><div class="wrap bar"><button class="back" id="back">← Back to slate</button><span class="date" id="shCrumb"></span></div></div><div class="band"><div class="wrap" id="shBody"></div></div></div>
+
+<footer class="band"><div class="wrap bar">
+  <span>KB Bets · model output for entertainment, not financial advice. Check final injury news before tip-off.</span>
+  <span>21+ · Gambling problem? Call 1-800-GAMBLER</span>
+</div></footer>
+
+<script>
+{
+const D={"date": "2026-12-02", "games": [{"away": "MEM", "home": "DET", "time": "7:00", "ml": [140, -165], "spread": -3.5, "spOdds": [-105, -115], "total": 215.5, "tOdds": [-105, -115], "raw": -2.4, "proj": -0.3, "rawT": 220.9, "projT": 217.7, "homeWin": 0.49, "mktHomeWin": 0.599, "score": [110, 109], "picks": [{"kind": "ml", "label": "MEM ML", "odds": 140, "prob": 0.51, "ev": 0.223, "units": 2, "verify": false}, {"kind": "spread", "label": "MEM +3.5", "odds": -105, "prob": 0.62, "ev": 0.21, "units": 2, "verify": false}]}, {"away": "DEN", "home": "PHI", "time": "7:00", "ml": [-275, 230], "spread": 8.5, "spOdds": [105, -125], "total": 227.5, "tOdds": [-110, -110], "raw": -5.7, "proj": -6.7, "rawT": 219.9, "projT": 224.4, "homeWin": 0.296, "mktHomeWin": 0.292, "score": [116, 109], "picks": [{"kind": "total", "label": "Under 227.5", "odds": -110, "prob": 0.567, "ev": 0.083, "units": 1, "verify": false}]}, {"away": "CHA", "home": "BOS", "time": "7:30", "ml": [475, -600], "spread": -12.5, "spOdds": [-115, -105], "total": 204.5, "tOdds": [-125, 105], "raw": 9.2, "proj": 10.4, "rawT": 216.8, "projT": 209.4, "homeWin": 0.797, "mktHomeWin": 0.831, "score": [100, 110], "picks": [{"kind": "total", "label": "Over 204.5", "odds": -125, "prob": 0.608, "ev": 0.094, "units": 1, "verify": false}, {"kind": "spread", "label": "CHA +12.5", "odds": -115, "prob": 0.568, "ev": 0.061, "units": 1, "verify": false}]}, {"away": "LAL", "home": "NOP", "time": "8:00", "ml": [-350, 275], "spread": 8.5, "spOdds": [-110, -110], "total": 230.5, "tOdds": [100, -120], "raw": -5.5, "proj": -6.6, "rawT": 226.1, "projT": 228.7, "homeWin": 0.3, "mktHomeWin": 0.255, "score": [118, 111], "picks": [{"kind": "ml", "label": "NOP ML", "odds": 275, "prob": 0.3, "ev": 0.124, "units": 1.5, "verify": false}, {"kind": "spread", "label": "NOP +8.5", "odds": -110, "prob": 0.562, "ev": 0.072, "units": 1, "verify": false}]}, {"away": "IND", "home": "ATL", "time": "8:00", "ml": [195, -230], "spread": -5.5, "spOdds": [100, -125], "total": 227.5, "tOdds": [-105, -115], "raw": 7.5, "proj": 6.8, "rawT": 214.0, "projT": 222.1, "homeWin": 0.708, "mktHomeWin": 0.673, "score": [108, 114], "picks": [{"kind": "total", "label": "Under 227.5", "odds": -115, "prob": 0.618, "ev": 0.155, "units": 1, "verify": false}]}, {"away": "ORL", "home": "DAL", "time": "8:00", "ml": [-105, -115], "spread": -1.5, "spOdds": [-115, -105], "total": 218.5, "tOdds": [-105, -115], "raw": 6.6, "proj": 4.8, "rawT": 218.4, "projT": 218.4, "homeWin": 0.649, "mktHomeWin": 0.511, "score": [107, 112], "picks": [{"kind": "spread", "label": "DAL -1.5", "odds": -105, "prob": 0.604, "ev": 0.179, "units": 2, "verify": false}]}, {"away": "NYK", "home": "MIL", "time": "8:00", "ml": [-300, 250], "spread": 7.5, "spOdds": [-115, -105], "total": 222.5, "tOdds": [-105, -115], "raw": -4.7, "proj": -5.7, "rawT": 221.0, "projT": 221.9, "homeWin": 0.324, "mktHomeWin": 0.276, "score": [114, 108], "picks": [{"kind": "ml", "label": "MIL ML", "odds": 250, "prob": 0.324, "ev": 0.135, "units": 1.5, "verify": false}, {"kind": "spread", "label": "MIL +7.5", "odds": -105, "prob": 0.557, "ev": 0.088, "units": 1.5, "verify": false}]}, {"away": "TOR", "home": "SAS", "time": "8:00", "ml": [600, -950], "spread": -14.5, "spOdds": [100, -120], "total": 214.5, "tOdds": [-110, -110], "raw": 13.4, "proj": 13.8, "rawT": 215.0, "projT": 214.7, "homeWin": 0.865, "mktHomeWin": 0.864, "score": [100, 114], "picks": []}, {"away": "BKN", "home": "OKC", "time": "8:00", "ml": [450, -600], "spread": -12.5, "spOdds": [-115, -105], "total": 222.5, "tOdds": [-110, -110], "raw": 10.4, "proj": 11.1, "rawT": 224.7, "projT": 223.4, "homeWin": 0.814, "mktHomeWin": 0.825, "score": [106, 117], "picks": []}, {"away": "SAC", "home": "PHX", "time": "9:00", "ml": [300, -400], "spread": -9.5, "spOdds": [-110, -110], "total": 221.5, "tOdds": [-110, -110], "raw": 10.1, "proj": 9.9, "rawT": 223.6, "projT": 222.3, "homeWin": 0.786, "mktHomeWin": 0.762, "score": [106, 116], "picks": []}, {"away": "MIN", "home": "LAC", "time": "10:30", "ml": [-195, 160], "spread": 5.5, "spOdds": [-105, -115], "total": 216.5, "tOdds": [-110, -110], "raw": -3.0, "proj": -3.9, "rawT": 221.0, "projT": 218.3, "homeWin": 0.377, "mktHomeWin": 0.368, "score": [111, 107], "picks": []}], "teams": {"MEM": {"rec": "15-7", "recNet": 3.2, "off": 5.6, "def": -0.2, "inj": 4.2, "R": 0.1, "name": "Memphis Grizzlies", "style": "Midrange-Heavy | Elite Efficiency", "wpsa": 121.8, "efg": 0.5654, "tov": 0.1257, "sfld": 0.1036, "foul": 0.0327, "orb": 0.051, "engines": [{"name": "Ty Jerome", "usg": 33.9, "psa": 116.2, "ast": 30.5, "q": false}, {"name": "Cedric Coward", "usg": 21.9, "psa": 119.9, "ast": 15.5, "q": false}, {"name": "Cam Spencer", "usg": 21.5, "psa": 140.8, "ast": 32.3, "q": false}], "glass": {"name": "Cedric Coward", "dr": 20.0, "or": 5.8}, "injuries": [{"name": "Zach Edey", "status": "Out", "mpg": 19.7, "usg": 14.2, "psa": 136.6, "hit": 1.12, "share": 0.73}, {"name": "Cameron Boozer", "status": "Out", "mpg": 30.8, "usg": 25.5, "psa": 110.0, "hit": 2.12, "share": 0.73}, {"name": "Jerami Grant", "status": "Out", "mpg": 22.2, "usg": 17.8, "psa": 124.2, "hit": 0.97, "share": 0.68}, {"name": "GG Jackson II", "status": "Out", "mpg": 14.6, "usg": 20.0, "psa": 101.4, "hit": 0.0, "share": 0.54}]}, "DET": {"rec": "13-7", "recNet": 2.6, "off": 1.0, "def": 0.8, "inj": 6.7, "R": -4.6, "name": "Detroit Pistons", "style": "Balanced Halfcourt", "wpsa": 116.4, "efg": 0.5435, "tov": 0.1236, "sfld": 0.1012, "foul": 0.037, "orb": 0.0463, "engines": [{"name": "Daniss Jenkins", "usg": 20.6, "psa": 108.9, "ast": 21.1, "q": false}, {"name": "Ausar Thompson", "usg": 20.1, "psa": 113.3, "ast": 27.0, "q": false}, {"name": "Duncan Robinson", "usg": 17.9, "psa": 128.7, "ast": 10.0, "q": false}], "glass": {"name": "Paul Reed", "dr": 15.5, "or": 10.8}, "injuries": [{"name": "Cade Cunningham", "status": "Out", "mpg": 34.8, "usg": 33.4, "psa": 116.7, "hit": 5.47, "share": 0.75}, {"name": "Paul Reed", "status": "Questionable", "mpg": 25.7, "usg": 17.9, "psa": 125.6, "hit": 1.03, "share": 0.95}, {"name": "Kevin Huerter", "status": "Questionable", "mpg": 26.9, "usg": 17.5, "psa": 109.1, "hit": 0.23, "share": 0.95}]}, "DEN": {"rec": "11-8", "recNet": 1.3, "off": 3.0, "def": 1.2, "inj": 0.9, "R": 1.8, "name": "Denver Nuggets", "style": "Midrange-Heavy | Elite Efficiency | Low-TOV", "wpsa": 119.3, "efg": 0.5487, "tov": 0.1138, "sfld": 0.1085, "foul": 0.0304, "orb": 0.0417, "engines": [{"name": "Nikola Jokic", "usg": 28.9, "psa": 122.8, "ast": 38.7, "q": false}, {"name": "Jamal Murray", "usg": 27.2, "psa": 130.4, "ast": 22.4, "q": false}, {"name": "Cameron Johnson", "usg": 17.9, "psa": 113.0, "ast": 10.7, "q": false}], "glass": {"name": "Nikola Jokic", "dr": 23.1, "or": 6.7}, "injuries": [{"name": "Christian Braun", "status": "Questionable", "mpg": 33.3, "usg": 15.1, "psa": 123.5, "hit": 0.92, "share": 0.95}, {"name": "Spencer Jones", "status": "Out", "mpg": 17.7, "usg": 8.0, "psa": 115.2, "hit": 0.0, "share": 0.58}]}, "PHI": {"rec": "17-5", "recNet": 4.9, "off": -0.3, "def": -0.6, "inj": 7.2, "R": -5.3, "name": "Philadelphia 76ers", "style": "Low-TOV", "wpsa": 115.3, "efg": 0.5266, "tov": 0.1021, "sfld": 0.1127, "foul": 0.0302, "orb": 0.0332, "engines": [{"name": "Tyrese Maxey", "usg": 27.9, "psa": 123.6, "ast": 26.6, "q": false}, {"name": "LeBron James", "usg": 25.2, "psa": 117.9, "ast": 31.9, "q": true}, {"name": "VJ Edgecombe", "usg": 17.7, "psa": 111.1, "ast": 18.3, "q": false}], "glass": {"name": "LeBron James", "dr": 16.3, "or": 2.2}, "injuries": [{"name": "Joel Embiid", "status": "Out", "mpg": 32.0, "usg": 29.6, "psa": 102.3, "hit": 1.77, "share": 0.73}, {"name": "Jaylen Brown", "status": "Out", "mpg": 33.2, "usg": 26.1, "psa": 113.8, "hit": 2.42, "share": 0.73}, {"name": "Dean Wade", "status": "Out", "mpg": 26.6, "usg": 7.8, "psa": 109.4, "hit": 0.0, "share": 0.68}, {"name": "LeBron James", "status": "Doubtful", "mpg": 32.6, "usg": 25.2, "psa": 117.9, "hit": 3.06, "share": 0.77}]}, "CHA": {"rec": "5-14", "recNet": -4.0, "off": -8.3, "def": 0.1, "inj": 0.0, "R": -6.1, "name": "Charlotte Hornets", "style": "High-Volume 3PT | Low-Efficiency | Turnover-Prone", "wpsa": 106.9, "efg": 0.4971, "tov": 0.145, "sfld": 0.0872, "foul": 0.0315, "orb": 0.0542, "engines": [{"name": "Brandon Miller", "usg": 31.9, "psa": 95.0, "ast": 16.6, "q": false}, {"name": "Naz Reid", "usg": 27.0, "psa": 96.6, "ast": 14.3, "q": false}, {"name": "Coby White", "usg": 33.6, "psa": 109.8, "ast": 31.7, "q": false}], "glass": {"name": "Moussa Diabate", "dr": 17.2, "or": 15.1}, "injuries": [{"name": "Dennis Schroder", "status": "Out", "mpg": 29.8, "usg": 22.2, "psa": 92.9, "hit": 0.0, "share": 0.47}]}, "BOS": {"rec": "13-8", "recNet": 2.1, "off": -0.5, "def": 0.2, "inj": 0, "R": 0.9, "name": "Boston Celtics", "style": "High-Volume 3PT", "wpsa": 113.1, "efg": 0.5336, "tov": 0.1234, "sfld": 0.0921, "foul": 0.0301, "orb": 0.0504, "engines": [{"name": "Jayson Tatum", "usg": 35.0, "psa": 112.1, "ast": 33.9, "q": false}, {"name": "Paul George", "usg": 27.0, "psa": 116.0, "ast": 20.0, "q": false}, {"name": "Derrick White", "usg": 20.6, "psa": 104.6, "ast": 23.2, "q": false}], "glass": {"name": "Mitchell Robinson", "dr": 17.9, "or": 13.1}, "injuries": []}, "LAL": {"rec": "16-5", "recNet": 4.6, "off": 4.3, "def": 1.4, "inj": 0, "R": 5.1, "name": "Los Angeles Lakers", "style": "High-Volume 3PT | Elite Efficiency", "wpsa": 121.6, "efg": 0.5623, "tov": 0.1367, "sfld": 0.1203, "foul": 0.0341, "orb": 0.0492, "engines": [{"name": "Luka Doncic", "usg": 42.3, "psa": 122.0, "ast": 38.3, "q": false}, {"name": "Austin Reaves", "usg": 27.0, "psa": 130.2, "ast": 18.7, "q": false}, {"name": "Quentin Grimes", "usg": 17.2, "psa": 119.8, "ast": 15.3, "q": false}], "glass": {"name": "Walker Kessler", "dr": 21.6, "or": 14.5}, "injuries": []}, "NOP": {"rec": "7-15", "recNet": -3.2, "off": -1.1, "def": 0.6, "inj": 0.9, "R": -2.8, "name": "New Orleans Pelicans", "style": "Rim-Pressure", "wpsa": 113.2, "efg": 0.5158, "tov": 0.1294, "sfld": 0.1398, "foul": 0.0362, "orb": 0.0503, "engines": [{"name": "Jeremiah Fears", "usg": 26.9, "psa": 99.4, "ast": 27.7, "q": false}, {"name": "Zion Williamson", "usg": 22.7, "psa": 132.8, "ast": 13.9, "q": false}, {"name": "Saddiq Bey", "usg": 20.4, "psa": 108.1, "ast": 13.2, "q": false}], "glass": {"name": "Yves Missi", "dr": 24.1, "or": 14.4}, "injuries": [{"name": "Herbert Jones", "status": "Out", "mpg": 25.5, "usg": 14.3, "psa": 87.1, "hit": 0.0, "share": 0.95}, {"name": "Bennedict Mathurin", "status": "Out", "mpg": 13.2, "usg": 18.3, "psa": 90.6, "hit": 0.0, "share": 0.59}, {"name": "Dejounte Murray", "status": "Out", "mpg": 31.4, "usg": 21.3, "psa": 107.1, "hit": 0.73, "share": 0.41}, {"name": "Yves Missi", "status": "Probable", "mpg": 22.4, "usg": 12.5, "psa": 88.3, "hit": 0.0, "share": 0.45}, {"name": "Trey Murphy III", "status": "Probable", "mpg": 32.9, "usg": 17.8, "psa": 124.9, "hit": 0.18, "share": 0.59}]}, "IND": {"rec": "7-14", "recNet": -2.9, "off": -3.3, "def": -1.1, "inj": 2.8, "R": -6.5, "name": "Indiana Pacers", "style": "Low-TOV", "wpsa": 111.6, "efg": 0.5186, "tov": 0.1174, "sfld": 0.1032, "foul": 0.0305, "orb": 0.0393, "engines": [{"name": "Pascal Siakam", "usg": 27.3, "psa": 118.4, "ast": 19.2, "q": false}, {"name": "Andrew Nembhard", "usg": 24.5, "psa": 110.4, "ast": 30.9, "q": false}, {"name": "Aaron Nesmith", "usg": 18.4, "psa": 97.9, "ast": 10.9, "q": false}], "glass": {"name": "Ivica Zubac", "dr": 24.8, "or": 15.1}, "injuries": [{"name": "Tyrese Haliburton", "status": "Out", "mpg": 29.1, "usg": 28.0, "psa": 123.6, "hit": 1.61, "share": 0.24}, {"name": "TJ McConnell", "status": "Out", "mpg": 14.1, "usg": 32.0, "psa": 107.6, "hit": 1.23, "share": 0.43}]}, "ATL": {"rec": "13-7", "recNet": 2.6, "off": -3.8, "def": 1.7, "inj": 1.4, "R": -1.2, "name": "Atlanta Hawks", "style": "Low-Efficiency", "wpsa": 110.4, "efg": 0.5161, "tov": 0.1242, "sfld": 0.0913, "foul": 0.0328, "orb": 0.0509, "engines": [{"name": "Jalen Johnson", "usg": 27.6, "psa": 111.6, "ast": 31.0, "q": false}, {"name": "Nickeil Alexander-Walker", "usg": 24.9, "psa": 112.1, "ast": 13.6, "q": false}, {"name": "Onyeka Okongwu", "usg": 16.3, "psa": 116.4, "ast": 11.0, "q": false}], "glass": {"name": "Jock Landale", "dr": 17.6, "or": 14.3}, "injuries": [{"name": "Jock Landale", "status": "Questionable", "mpg": 15.5, "usg": 19.8, "psa": 108.9, "hit": 0.07, "share": 0.45}, {"name": "CJ McCollum", "status": "Out", "mpg": 26.4, "usg": 23.8, "psa": 109.7, "hit": 1.33, "share": 0.7}]}, "ORL": {"rec": "9-10", "recNet": -0.4, "off": -5.2, "def": -0.6, "inj": 0, "R": -3.1, "name": "Orlando Magic", "style": "Midrange-Heavy", "wpsa": 112.7, "efg": 0.5223, "tov": 0.1405, "sfld": 0.0935, "foul": 0.0337, "orb": 0.0421, "engines": [{"name": "Franz Wagner", "usg": 33.3, "psa": 110.7, "ast": 38.0, "q": false}, {"name": "Anthony Black", "usg": 24.2, "psa": 109.4, "ast": 24.8, "q": false}, {"name": "Desmond Bane", "usg": 21.2, "psa": 120.4, "ast": 14.1, "q": false}], "glass": {"name": "Wendell Carter", "dr": 19.0, "or": 8.1}, "injuries": []}, "DAL": {"rec": "12-8", "recNet": 1.7, "off": 0.2, "def": 2.2, "inj": 0.9, "R": 1.2, "name": "Dallas Mavericks", "style": "Balanced Halfcourt", "wpsa": 114.6, "efg": 0.5369, "tov": 0.1282, "sfld": 0.1061, "foul": 0.034, "orb": 0.0501, "engines": [{"name": "Cooper Flagg", "usg": 31.1, "psa": 118.3, "ast": 32.9, "q": false}, {"name": "Kyrie Irving", "usg": 27.0, "psa": 113.2, "ast": 23.8, "q": false}, {"name": "PJ Washington", "usg": 17.7, "psa": 111.1, "ast": 6.1, "q": false}], "glass": {"name": "Morez Johnson Jr.", "dr": 15.2, "or": 10.1}, "injuries": [{"name": "Caleb Martin", "status": "Doubtful", "mpg": 21.6, "usg": 12.0, "psa": 128.4, "hit": 0.86, "share": 0.75}, {"name": "Marcus Sasser", "status": "Out", "mpg": 13.3, "usg": 15.8, "psa": 106.5, "hit": 0.0, "share": 0.55}]}, "NYK": {"rec": "12-9", "recNet": 1.2, "off": -1.0, "def": 0.0, "inj": 0.0, "R": 0.1, "name": "New York Knicks", "style": "High-Volume 3PT | Low-TOV", "wpsa": 114.1, "efg": 0.5344, "tov": 0.1142, "sfld": 0.0952, "foul": 0.0293, "orb": 0.0385, "engines": [{"name": "Jalen Brunson", "usg": 33.9, "psa": 107.7, "ast": 30.4, "q": false}, {"name": "Karl-Anthony Towns", "usg": 25.4, "psa": 129.5, "ast": 20.9, "q": false}, {"name": "OG Anunoby", "usg": 19.1, "psa": 113.4, "ast": 8.1, "q": false}], "glass": {"name": "Karl-Anthony Towns", "dr": 30.2, "or": 10.0}, "injuries": [{"name": "Josh Hart", "status": "Questionable", "mpg": 31.2, "usg": 15.4, "psa": 85.6, "hit": 0.0, "share": 0.76}, {"name": "Jordan Clarkson", "status": "Out", "mpg": 8.8, "usg": 16.8, "psa": 119.1, "hit": 0.0, "share": 0.62}, {"name": "Andre Drummond", "status": "Out", "mpg": 13.5, "usg": 15.7, "psa": 89.0, "hit": 0.0, "share": 0.86}]}, "MIL": {"rec": "4-18", "recNet": -5.7, "off": -2.8, "def": -1.2, "inj": 2.2, "R": -7.0, "name": "Milwaukee Bucks", "style": "High-Volume 3PT | Low-Efficiency", "wpsa": 111.3, "efg": 0.5256, "tov": 0.1386, "sfld": 0.0993, "foul": 0.0346, "orb": 0.0536, "engines": [{"name": "Tyler Herro", "usg": 27.8, "psa": 120.2, "ast": 23.7, "q": false}, {"name": "Ryan Rollins", "usg": 25.1, "psa": 100.0, "ast": 25.0, "q": false}, {"name": "Jaime Jaquez Jr.", "usg": 20.7, "psa": 114.7, "ast": 16.0, "q": true}], "glass": {"name": "Kel'el Ware", "dr": 16.0, "or": 13.5}, "injuries": [{"name": "Myles Turner", "status": "Out", "mpg": 26.2, "usg": 15.8, "psa": 104.2, "hit": 0.19, "share": 0.86}, {"name": "Jaime Jaquez Jr.", "status": "Questionable", "mpg": 27.7, "usg": 20.7, "psa": 114.7, "hit": 0.57, "share": 0.91}, {"name": "Kasparas Jakučionis", "status": "Out", "mpg": 16.6, "usg": 21.8, "psa": 121.5, "hit": 1.42, "share": 0.81}]}, "TOR": {"rec": "8-12", "recNet": -1.7, "off": -0.5, "def": -1.6, "inj": 7.1, "R": -9.0, "name": "Toronto Raptors", "style": "Midrange-Heavy | Low-Efficiency | Low-TOV", "wpsa": 111, "efg": 0.5235, "tov": 0.1079, "sfld": 0.1016, "foul": 0.0389, "orb": 0.0515, "engines": [{"name": "Scottie Barnes", "usg": 32.1, "psa": 112.6, "ast": 27.2, "q": true}, {"name": "Jamal Shead", "usg": 22.2, "psa": 99.3, "ast": 37.2, "q": false}, {"name": "Ja'Kobe Walter", "usg": 15.6, "psa": 107.4, "ast": 8.8, "q": false}], "glass": {"name": "Jakob Poeltl", "dr": 20.0, "or": 9.7}, "injuries": [{"name": "RJ Barrett", "status": "Out", "mpg": 34.0, "usg": 25.9, "psa": 108.6, "hit": 1.51, "share": 0.7}, {"name": "Immanuel Quickley", "status": "Out", "mpg": 32.4, "usg": 25.1, "psa": 111.9, "hit": 3.04, "share": 0.9}, {"name": "Collin Murray-Boyles", "status": "Out", "mpg": 23.8, "usg": 18.1, "psa": 108.0, "hit": 0.81, "share": 0.9}, {"name": "Scottie Barnes", "status": "Questionable", "mpg": 34.9, "usg": 32.1, "psa": 112.6, "hit": 1.73, "share": 0.75}]}, "SAS": {"rec": "17-5", "recNet": 4.9, "off": 3.6, "def": 4.3, "inj": 4.2, "R": 2.2, "name": "San Antonio Spurs", "style": "Elite Efficiency | Low-TOV", "wpsa": 117.8, "efg": 0.5446, "tov": 0.1087, "sfld": 0.1164, "foul": 0.0274, "orb": 0.0447, "engines": [{"name": "Victor Wembanyama", "usg": 34.5, "psa": 125.0, "ast": 18.3, "q": false}, {"name": "Dylan Harper", "usg": 23.6, "psa": 122.0, "ast": 20.7, "q": false}, {"name": "De'Aaron Fox", "usg": 21.9, "psa": 113.4, "ast": 23.9, "q": false}], "glass": {"name": "Victor Wembanyama", "dr": 27.4, "or": 9.5}, "injuries": [{"name": "Stephon Castle", "status": "Out", "mpg": 30.8, "usg": 26.9, "psa": 112.8, "hit": 3.65, "share": 1.0}, {"name": "Julian Champagnie", "status": "Questionable", "mpg": 27.4, "usg": 13.5, "psa": 129.2, "hit": 0.5, "share": 1}]}, "BKN": {"rec": "5-15", "recNet": -4.3, "off": -0.3, "def": -1.6, "inj": 4.1, "R": -7.2, "name": "Brooklyn Nets", "style": "High-Volume 3PT | Turnover-Prone", "wpsa": 117, "efg": 0.5469, "tov": 0.1493, "sfld": 0.1194, "foul": 0.0385, "orb": 0.0464, "engines": [{"name": "Julius Randle", "usg": 29.2, "psa": 119.5, "ast": 22.7, "q": false}, {"name": "Michael Porter", "usg": 21.3, "psa": 121.1, "ast": 9.3, "q": false}, {"name": "Mikel Brown Jr.", "usg": 26.1, "psa": 101.1, "ast": 27.3, "q": false}], "glass": {"name": "Day'Ron Sharpe", "dr": 16.3, "or": 14.6}, "injuries": [{"name": "Moritz Wagner", "status": "Out", "mpg": 16.8, "usg": 18.3, "psa": 147.2, "hit": 2.31, "share": 0.85}, {"name": "Nolan Traore", "status": "Out", "mpg": 21.9, "usg": 22.5, "psa": 121.4, "hit": 1.77, "share": 0.7}]}, "OKC": {"rec": "11-10", "recNet": 0.4, "off": 1.6, "def": -0.1, "inj": 0.0, "R": 1.0, "name": "Oklahoma City Thunder", "style": "Midrange-Heavy | Low-TOV", "wpsa": 113.8, "efg": 0.5392, "tov": 0.1008, "sfld": 0.0877, "foul": 0.0312, "orb": 0.0466, "engines": [{"name": "Shai Gilgeous-Alexander", "usg": 37.7, "psa": 116.4, "ast": 25.3, "q": false}, {"name": "Ajay Mitchell", "usg": 26.3, "psa": 112.9, "ast": 19.7, "q": false}, {"name": "Jared McCain", "usg": 21.5, "psa": 102.8, "ast": 7.9, "q": false}], "glass": {"name": "Isaiah Hartenstein", "dr": 27.8, "or": 10.7}, "injuries": [{"name": "Jaylin Williams", "status": "Out", "mpg": 17.1, "usg": 13.5, "psa": 66.7, "hit": 0.0, "share": 0.43}]}, "SAC": {"rec": "2-18", "recNet": -6.9, "off": -3.7, "def": -1.7, "inj": 3.2, "R": -9.4, "name": "Sacramento Kings", "style": "Midrange-Heavy", "wpsa": 112.2, "efg": 0.525, "tov": 0.1354, "sfld": 0.1043, "foul": 0.0336, "orb": 0.0411, "engines": [{"name": "Darius Acuff", "usg": 33.9, "psa": 103.1, "ast": 33.5, "q": false}, {"name": "Domantas Sabonis", "usg": 19.2, "psa": 134.8, "ast": 24.3, "q": false}, {"name": "DeAndre Hunter", "usg": 16.3, "psa": 110.0, "ast": 9.1, "q": false}], "glass": {"name": "Domantas Sabonis", "dr": 27.5, "or": 12.8}, "injuries": [{"name": "Zach LaVine", "status": "Out", "mpg": 32.9, "usg": 22.5, "psa": 128.2, "hit": 3.22, "share": 0.8}]}, "PHX": {"rec": "9-11", "recNet": -0.9, "off": 0.6, "def": -2.5, "inj": 0.1, "R": -1.5, "name": "Phoenix Suns", "style": "Midrange-Heavy | Low-TOV", "wpsa": 114.1, "efg": 0.5405, "tov": 0.117, "sfld": 0.1019, "foul": 0.0349, "orb": 0.0431, "engines": [{"name": "Devin Booker", "usg": 29.8, "psa": 117.0, "ast": 24.9, "q": false}, {"name": "Jalen Green", "usg": 24.7, "psa": 100.4, "ast": 16.1, "q": true}, {"name": "Dillon Brooks", "usg": 22.2, "psa": 111.3, "ast": 13.0, "q": false}], "glass": {"name": "Khaman Maluach", "dr": 19.8, "or": 9.7}, "injuries": [{"name": "Jalen Green", "status": "Questionable", "mpg": 27.2, "usg": 24.7, "psa": 100.4, "hit": 0.11, "share": 1}]}, "MIN": {"rec": "18-6", "recNet": 4.6, "off": 3.4, "def": 1.4, "inj": 3.2, "R": 1.5, "name": "Minnesota Timberwolves", "style": "Rim-Pressure", "wpsa": 116.3, "efg": 0.559, "tov": 0.1343, "sfld": 0.1082, "foul": 0.0328, "orb": 0.0544, "engines": [{"name": "Ayo Dosunmu", "usg": 21.1, "psa": 126.1, "ast": 17.5, "q": false}, {"name": "Jaden McDaniels", "usg": 20.0, "psa": 124.8, "ast": 15.9, "q": false}, {"name": "Jonathan Kuminga", "usg": 18.6, "psa": 109.1, "ast": 11.7, "q": false}], "glass": {"name": "Joan Beringer", "dr": 19.1, "or": 15.2}, "injuries": [{"name": "Anthony Edwards", "status": "Out", "mpg": 33.5, "usg": 35.6, "psa": 116.8, "hit": 1.1, "share": 0.17}, {"name": "LaMelo Ball", "status": "Out", "mpg": 28.3, "usg": 30.8, "psa": 107.9, "hit": 2.07, "share": 0.79}, {"name": "Jaylen Clark", "status": "Out", "mpg": 14.8, "usg": 12.5, "psa": 116.3, "hit": 0.07, "share": 0.42}, {"name": "Rudy Gobert", "status": "Questionable", "mpg": 29.5, "usg": 14.1, "psa": 97.8, "hit": 0.0, "share": 0.87}]}, "LAC": {"rec": "5-15", "recNet": -4.3, "off": -2.8, "def": 0.3, "inj": 0.5, "R": -3.9, "name": "LA Clippers", "style": "High-Volume 3PT", "wpsa": 114.8, "efg": 0.5337, "tov": 0.1429, "sfld": 0.106, "foul": 0.0315, "orb": 0.0414, "engines": [{"name": "Darius Garland", "usg": 29.9, "psa": 119.9, "ast": 33.9, "q": false}, {"name": "Rui Hachimura", "usg": 19.3, "psa": 112.4, "ast": 9.8, "q": true}, {"name": "Keaton Wagler", "usg": 25.2, "psa": 102.2, "ast": 19.4, "q": false}], "glass": {"name": "Isaiah Jackson", "dr": 18.4, "or": 11.9}, "injuries": [{"name": "Brandon Ingram", "status": "Out", "mpg": 29.9, "usg": 32.1, "psa": 85.2, "hit": 0.0, "share": 0.25}, {"name": "Rui Hachimura", "status": "Questionable", "mpg": 30.2, "usg": 19.3, "psa": 112.4, "hit": 0.53, "share": 0.9}]}}, "props": [{"name": "Trey Murphy III", "team": "NOP", "game": "LAL @ NOP", "prop": "Over 2.5 Three Pointers", "line": 2.5, "odds": 120, "side": "Over", "rank": 21, "hits": {"L5": 0.8, "L10": 0.5, "L20": 0.45, "H2H": 1.0, "S26": 0.46, "S25": 0.59}, "hr": 0.535, "p": 0.532, "be": 0.455, "ev": 0.171, "vac": 15.9, "ctx": "33 mpg · 18% usg", "note": "", "units": 1}, {"name": "Coby White", "team": "CHA", "game": "CHA @ BOS", "prop": "Under 3.5 Assists", "line": 3.5, "odds": 105, "side": "Under", "rank": 6, "hits": {"L5": 0.4, "L10": 0.5, "L20": 0.65, "H2H": 0.6, "S26": 0.58, "S25": 0.48}, "hr": 0.556, "p": 0.546, "be": 0.488, "ev": 0.119, "vac": 6.5, "ctx": "23 mpg · 34% usg", "note": "", "units": 1}, {"name": "Ausar Thompson", "team": "DET", "game": "MEM @ DET", "prop": "Under 5.5 Assists", "line": 5.5, "odds": -115, "side": "Under", "rank": 5, "hits": {"L5": 0.4, "L10": 0.5, "L20": 0.65, "H2H": 1.0, "S26": 0.63, "S25": 0.84}, "hr": 0.636, "p": 0.579, "be": 0.535, "ev": 0.082, "vac": 18.2, "ctx": "29 mpg · 20% usg", "note": "", "units": 0.75}, {"name": "Ja'Kobe Walter", "team": "TOR", "game": "TOR @ SAS", "prop": "Under 16.5 Points + Assists", "line": 16.5, "odds": -125, "side": "Under", "rank": 5, "hits": {"L5": 0.6, "L10": 0.5, "L20": 0.7, "H2H": 1.0, "S26": 0.7, "S25": 0.87}, "hr": 0.691, "p": 0.601, "be": 0.556, "ev": 0.081, "vac": 36.2, "ctx": "32 mpg · 16% usg", "note": "", "units": 0.75}, {"name": "John Collins", "team": "DET", "game": "MEM @ DET", "prop": "Under 12.5 Points + Assists", "line": 12.5, "odds": 100, "side": "Under", "rank": 8, "hits": {"L5": 0.4, "L10": 0.6, "L20": 0.6, "H2H": 0.67, "S26": 0.6, "S25": 0.39}, "hr": 0.562, "p": 0.531, "be": 0.5, "ev": 0.061, "vac": 18.2, "ctx": "26 mpg · 16% usg", "note": "Team injuries may impact playing time.", "units": 0.75}, {"name": "Alex Caruso", "team": "OKC", "game": "BKN @ OKC", "prop": "Over 13.5 Pts + Reb + Ast", "line": 13.5, "odds": -115, "side": "Over", "rank": 23, "hits": {"L5": 0.8, "L10": 0.5, "L20": 0.65, "H2H": 0.33, "S26": 0.67, "S25": 0.28}, "hr": 0.582, "p": 0.565, "be": 0.535, "ev": 0.057, "vac": 2.1, "ctx": "20 mpg · 16% usg", "note": "", "units": 0.5}, {"name": "Jared McCain", "team": "OKC", "game": "BKN @ OKC", "prop": "Over 14.5 Points", "line": 14.5, "odds": 110, "side": "Over", "rank": 26, "hits": {"L5": 0.4, "L10": 0.5, "L20": 0.45, "H2H": 0.8, "S26": 0.48, "S25": 0.2}, "hr": 0.453, "p": 0.502, "be": 0.476, "ev": 0.054, "vac": 2.1, "ctx": "28 mpg · 22% usg", "note": "Team injuries may impact playing time.", "units": 0.5}, {"name": "Day'Ron Sharpe", "team": "BKN", "game": "BKN @ OKC", "prop": "Under 22.5 Pts + Reb + Ast", "line": 22.5, "odds": -120, "side": "Under", "rank": 13, "hits": {"L5": 0.6, "L10": 0.5, "L20": 0.65, "H2H": 1.0, "S26": 0.65, "S25": 0.71}, "hr": 0.644, "p": 0.57, "be": 0.545, "ev": 0.045, "vac": 12.6, "ctx": "24 mpg · 17% usg", "note": "", "units": 0.5}], "propsAll": 39, "t30": {"MEM": {"Franchise": "Memphis Grizzlies", "Conf": "West", "Playstyle Archetype": "Midrange-Heavy | Elite Efficiency", "wPSA": 121.8, "eFG%": 0.5654, "2P%": 0.5591, "3P%": 0.4108, "FT%": 0.8636, "AST%": 0.1754, "TOV%": 0.1257, "ASTD%": 0.6025, "Rim Freq": 0.2568, "Mid Freq": 0.3354, "3PT Freq": 0.4056, "Rim Acc": 0.6801, "Mid Acc": 0.4591, "3PT Acc": 0.4102, "SFLD%": 0.1036, "AND1%": 0.2725, "fgOR%": 0.051, "fgDR%": 0.1269, "STL%": 0.0133, "BLK%": 0.0108, "FOUL%": 0.0327, "Primary Offensive Engine": "Ty Jerome (33.9% USG, 116.2 PSA)", "Top Glass Cleaner": "Zach Edey (22.2% DR%, 12.9% OR%)"}, "HOU": {"Franchise": "Houston Rockets", "Conf": "West", "Playstyle Archetype": "Midrange-Heavy | Elite Efficiency | Low-TOV", "wPSA": 121.8, "eFG%": 0.571, "2P%": 0.5575, "3P%": 0.404, "FT%": 0.7912, "AST%": 0.1761, "TOV%": 0.121, "ASTD%": 0.6612, "Rim Freq": 0.3123, "Mid Freq": 0.3318, "3PT Freq": 0.3536, "Rim Acc": 0.7051, "Mid Acc": 0.4389, "3PT Acc": 0.4052, "SFLD%": 0.1143, "AND1%": 0.2665, "fgOR%": 0.0496, "fgDR%": 0.1271, "STL%": 0.0127, "BLK%": 0.0117, "FOUL%": 0.03, "Primary Offensive Engine": "Alperen Sengun (28.0% USG, 125.3 PSA)", "Top Glass Cleaner": "Tari Eason (16.4% DR%, 7.2% OR%)"}, "MIA": {"Franchise": "Miami Heat", "Conf": "East", "Playstyle Archetype": "Elite Efficiency | Low-TOV", "wPSA": 121.6, "eFG%": 0.5733, "2P%": 0.5553, "3P%": 0.3461, "FT%": 0.7813, "AST%": 0.1874, "TOV%": 0.1195, "ASTD%": 0.6891, "Rim Freq": 0.3371, "Mid Freq": 0.2893, "3PT Freq": 0.3762, "Rim Acc": 0.6677, "Mid Acc": 0.4516, "3PT Acc": 0.3442, "SFLD%": 0.1291, "AND1%": 0.203, "fgOR%": 0.0465, "fgDR%": 0.1294, "STL%": 0.0145, "BLK%": 0.0102, "FOUL%": 0.0326, "Primary Offensive Engine": "Giannis Antetokounmpo (31.3% USG, 129.8 PSA)", "Top Glass Cleaner": "Giannis Antetokounmpo (29.5% DR%, 10.1% OR%)"}, "LAL": {"Franchise": "Los Angeles Lakers", "Conf": "West", "Playstyle Archetype": "High-Volume 3PT | Elite Efficiency", "wPSA": 121.6, "eFG%": 0.5623, "2P%": 0.5633, "3P%": 0.3798, "FT%": 0.8024, "AST%": 0.1598, "TOV%": 0.1367, "ASTD%": 0.5663, "Rim Freq": 0.2909, "Mid Freq": 0.2897, "3PT Freq": 0.4204, "Rim Acc": 0.687, "Mid Acc": 0.4411, "3PT Acc": 0.3813, "SFLD%": 0.1203, "AND1%": 0.2287, "fgOR%": 0.0492, "fgDR%": 0.1157, "STL%": 0.0185, "BLK%": 0.0124, "FOUL%": 0.0341, "Primary Offensive Engine": "Luka Doncic (42.3% USG, 122.0 PSA)", "Top Glass Cleaner": "Walker Kessler (21.6% DR%, 14.5% OR%)"}, "DEN": {"Franchise": "Denver Nuggets", "Conf": "West", "Playstyle Archetype": "Midrange-Heavy | Elite Efficiency | Low-TOV", "wPSA": 119.3, "eFG%": 0.5487, "2P%": 0.5642, "3P%": 0.3348, "FT%": 0.8337, "AST%": 0.1728, "TOV%": 0.1138, "ASTD%": 0.6447, "Rim Freq": 0.2863, "Mid Freq": 0.3822, "3PT Freq": 0.3369, "Rim Acc": 0.7088, "Mid Acc": 0.4396, "3PT Acc": 0.3349, "SFLD%": 0.1085, "AND1%": 0.1918, "fgOR%": 0.0417, "fgDR%": 0.1271, "STL%": 0.0162, "BLK%": 0.0087, "FOUL%": 0.0304, "Primary Offensive Engine": "Nikola Jokic (28.9% USG, 122.8 PSA)", "Top Glass Cleaner": "Nikola Jokic (23.1% DR%, 6.7% OR%)"}, "CLE": {"Franchise": "Cleveland Cavaliers", "Conf": "East", "Playstyle Archetype": "High-Volume 3PT | Elite Efficiency | Low-TOV", "wPSA": 118.1, "eFG%": 0.555, "2P%": 0.5433, "3P%": 0.3873, "FT%": 0.7449, "AST%": 0.1669, "TOV%": 0.1203, "ASTD%": 0.5966, "Rim Freq": 0.331, "Mid Freq": 0.2473, "3PT Freq": 0.4199, "Rim Acc": 0.6339, "Mid Acc": 0.43, "3PT Acc": 0.389, "SFLD%": 0.1033, "AND1%": 0.2119, "fgOR%": 0.0421, "fgDR%": 0.1273, "STL%": 0.0134, "BLK%": 0.0101, "FOUL%": 0.0342, "Primary Offensive Engine": "Donovan Mitchell (31.6% USG, 119.5 PSA)", "Top Glass Cleaner": "Mario Hezonja (20.5% DR%, 6.0% OR%)"}, "POR": {"Franchise": "Portland Trail Blazers", "Conf": "West", "Playstyle Archetype": "High-Volume 3PT | Elite Efficiency", "wPSA": 117.9, "eFG%": 0.5448, "2P%": 0.5491, "3P%": 0.3571, "FT%": 0.7914, "AST%": 0.1684, "TOV%": 0.1275, "ASTD%": 0.6021, "Rim Freq": 0.3331, "Mid Freq": 0.2203, "3PT Freq": 0.4445, "Rim Acc": 0.5852, "Mid Acc": 0.4779, "3PT Acc": 0.3546, "SFLD%": 0.1166, "AND1%": 0.1682, "fgOR%": 0.0511, "fgDR%": 0.1249, "STL%": 0.0127, "BLK%": 0.0124, "FOUL%": 0.0343, "Primary Offensive Engine": "Deni Avdija (30.2% USG, 122.7 PSA)", "Top Glass Cleaner": "Donovan Clingan (25.1% DR%, 12.7% OR%)"}, "SAS": {"Franchise": "San Antonio Spurs", "Conf": "West", "Playstyle Archetype": "Elite Efficiency | Low-TOV", "wPSA": 117.8, "eFG%": 0.5446, "2P%": 0.5584, "3P%": 0.3368, "FT%": 0.8141, "AST%": 0.1863, "TOV%": 0.1087, "ASTD%": 0.6483, "Rim Freq": 0.325, "Mid Freq": 0.3047, "3PT Freq": 0.3669, "Rim Acc": 0.6927, "Mid Acc": 0.4096, "3PT Acc": 0.3372, "SFLD%": 0.1164, "AND1%": 0.2908, "fgOR%": 0.0447, "fgDR%": 0.1396, "STL%": 0.0159, "BLK%": 0.0143, "FOUL%": 0.0274, "Primary Offensive Engine": "Victor Wembanyama (34.5% USG, 125.0 PSA)", "Top Glass Cleaner": "Victor Wembanyama (27.4% DR%, 9.5% OR%)"}, "BKN": {"Franchise": "Brooklyn Nets", "Conf": "East", "Playstyle Archetype": "High-Volume 3PT | Turnover-Prone", "wPSA": 117, "eFG%": 0.5469, "2P%": 0.5224, "3P%": 0.3762, "FT%": 0.7509, "AST%": 0.1664, "TOV%": 0.1493, "ASTD%": 0.6521, "Rim Freq": 0.3496, "Mid Freq": 0.2218, "3PT Freq": 0.4268, "Rim Acc": 0.6083, "Mid Acc": 0.414, "3PT Acc": 0.3751, "SFLD%": 0.1194, "AND1%": 0.2385, "fgOR%": 0.0464, "fgDR%": 0.1241, "STL%": 0.0144, "BLK%": 0.009, "FOUL%": 0.0385, "Primary Offensive Engine": "Julius Randle (29.2% USG, 119.5 PSA)", "Top Glass Cleaner": "Michael Porter (19.4% DR%, 2.4% OR%)"}, "DET": {"Franchise": "Detroit Pistons", "Conf": "East", "Playstyle Archetype": "Balanced Halfcourt", "wPSA": 116.4, "eFG%": 0.5435, "2P%": 0.5409, "3P%": 0.3358, "FT%": 0.7951, "AST%": 0.1767, "TOV%": 0.1236, "ASTD%": 0.6726, "Rim Freq": 0.3277, "Mid Freq": 0.2951, "3PT Freq": 0.3773, "Rim Acc": 0.6258, "Mid Acc": 0.4294, "3PT Acc": 0.3371, "SFLD%": 0.1012, "AND1%": 0.2071, "fgOR%": 0.0463, "fgDR%": 0.1209, "STL%": 0.0177, "BLK%": 0.0119, "FOUL%": 0.037, "Primary Offensive Engine": "Cade Cunningham (33.4% USG, 116.7 PSA)", "Top Glass Cleaner": "Ausar Thompson (17.5% DR%, 8.6% OR%)"}, "CHI": {"Franchise": "Chicago Bulls", "Conf": "East", "Playstyle Archetype": "Rim-Pressure", "wPSA": 116.4, "eFG%": 0.54, "2P%": 0.5589, "3P%": 0.3272, "FT%": 0.7804, "AST%": 0.1852, "TOV%": 0.1347, "ASTD%": 0.6468, "Rim Freq": 0.3904, "Mid Freq": 0.2053, "3PT Freq": 0.4061, "Rim Acc": 0.6527, "Mid Acc": 0.3828, "3PT Acc": 0.3292, "SFLD%": 0.1098, "AND1%": 0.3095, "fgOR%": 0.0446, "fgDR%": 0.1206, "STL%": 0.0134, "BLK%": 0.0107, "FOUL%": 0.0305, "Primary Offensive Engine": "Caleb Wilson (25.8% USG, 104.6 PSA)", "Top Glass Cleaner": "Josh Giddey (17.3% DR%, 4.0% OR%)"}, "MIN": {"Franchise": "Minnesota Timberwolves", "Conf": "West", "Playstyle Archetype": "Rim-Pressure", "wPSA": 116.3, "eFG%": 0.559, "2P%": 0.5492, "3P%": 0.3519, "FT%": 0.7428, "AST%": 0.147, "TOV%": 0.1343, "ASTD%": 0.6076, "Rim Freq": 0.3934, "Mid Freq": 0.2556, "3PT Freq": 0.3532, "Rim Acc": 0.6523, "Mid Acc": 0.4095, "3PT Acc": 0.3533, "SFLD%": 0.1082, "AND1%": 0.2027, "fgOR%": 0.0544, "fgDR%": 0.1355, "STL%": 0.0145, "BLK%": 0.0117, "FOUL%": 0.0328, "Primary Offensive Engine": "Anthony Edwards (35.6% USG, 116.8 PSA)", "Top Glass Cleaner": "Rudy Gobert (21.5% DR%, 10.8% OR%)"}, "PHI": {"Franchise": "Philadelphia 76ers", "Conf": "East", "Playstyle Archetype": "Low-TOV", "wPSA": 115.3, "eFG%": 0.5266, "2P%": 0.5326, "3P%": 0.3248, "FT%": 0.8124, "AST%": 0.1835, "TOV%": 0.1021, "ASTD%": 0.6385, "Rim Freq": 0.324, "Mid Freq": 0.3239, "3PT Freq": 0.351, "Rim Acc": 0.6347, "Mid Acc": 0.4252, "3PT Acc": 0.3248, "SFLD%": 0.1127, "AND1%": 0.1889, "fgOR%": 0.0332, "fgDR%": 0.1203, "STL%": 0.0144, "BLK%": 0.0079, "FOUL%": 0.0302, "Primary Offensive Engine": "Joel Embiid (29.6% USG, 102.3 PSA)", "Top Glass Cleaner": "Joel Embiid (21.2% DR%, 6.7% OR%)"}, "LAC": {"Franchise": "LA Clippers", "Conf": "West", "Playstyle Archetype": "High-Volume 3PT", "wPSA": 114.8, "eFG%": 0.5337, "2P%": 0.4998, "3P%": 0.371, "FT%": 0.7986, "AST%": 0.1786, "TOV%": 0.1429, "ASTD%": 0.6518, "Rim Freq": 0.2812, "Mid Freq": 0.3042, "3PT Freq": 0.4164, "Rim Acc": 0.6368, "Mid Acc": 0.3864, "3PT Acc": 0.3702, "SFLD%": 0.106, "AND1%": 0.2207, "fgOR%": 0.0414, "fgDR%": 0.1214, "STL%": 0.0158, "BLK%": 0.0091, "FOUL%": 0.0315, "Primary Offensive Engine": "Brandon Ingram (32.1% USG, 85.2 PSA)", "Top Glass Cleaner": "Isaiah Jackson (18.4% DR%, 11.9% OR%)"}, "DAL": {"Franchise": "Dallas Mavericks", "Conf": "West", "Playstyle Archetype": "Balanced Halfcourt", "wPSA": 114.6, "eFG%": 0.5369, "2P%": 0.5455, "3P%": 0.3783, "FT%": 0.7884, "AST%": 0.1739, "TOV%": 0.1282, "ASTD%": 0.6409, "Rim Freq": 0.2982, "Mid Freq": 0.3293, "3PT Freq": 0.3733, "Rim Acc": 0.6807, "Mid Acc": 0.4338, "3PT Acc": 0.3822, "SFLD%": 0.1061, "AND1%": 0.1862, "fgOR%": 0.0501, "fgDR%": 0.1243, "STL%": 0.0183, "BLK%": 0.0125, "FOUL%": 0.034, "Primary Offensive Engine": "Cooper Flagg (31.1% USG, 118.3 PSA)", "Top Glass Cleaner": "Daniel Gafford (15.2% DR%, 8.0% OR%)"}, "NYK": {"Franchise": "New York Knicks", "Conf": "East", "Playstyle Archetype": "High-Volume 3PT | Low-TOV", "wPSA": 114.1, "eFG%": 0.5344, "2P%": 0.5179, "3P%": 0.3641, "FT%": 0.7813, "AST%": 0.1709, "TOV%": 0.1142, "ASTD%": 0.6893, "Rim Freq": 0.2954, "Mid Freq": 0.281, "3PT Freq": 0.425, "Rim Acc": 0.6054, "Mid Acc": 0.4213, "3PT Acc": 0.3666, "SFLD%": 0.0952, "AND1%": 0.1996, "fgOR%": 0.0385, "fgDR%": 0.1271, "STL%": 0.0137, "BLK%": 0.0083, "FOUL%": 0.0293, "Primary Offensive Engine": "Jalen Brunson (33.9% USG, 107.7 PSA)", "Top Glass Cleaner": "Karl-Anthony Towns (30.2% DR%, 10.0% OR%)"}, "PHX": {"Franchise": "Phoenix Suns", "Conf": "West", "Playstyle Archetype": "Midrange-Heavy | Low-TOV", "wPSA": 114.1, "eFG%": 0.5405, "2P%": 0.5442, "3P%": 0.3475, "FT%": 0.7649, "AST%": 0.1671, "TOV%": 0.117, "ASTD%": 0.6198, "Rim Freq": 0.2666, "Mid Freq": 0.3605, "3PT Freq": 0.373, "Rim Acc": 0.7071, "Mid Acc": 0.4538, "3PT Acc": 0.3499, "SFLD%": 0.1019, "AND1%": 0.2677, "fgOR%": 0.0431, "fgDR%": 0.1143, "STL%": 0.0138, "BLK%": 0.0074, "FOUL%": 0.0349, "Primary Offensive Engine": "Devin Booker (29.8% USG, 117.0 PSA)", "Top Glass Cleaner": "Khaman Maluach (19.8% DR%, 9.7% OR%)"}, "OKC": {"Franchise": "Oklahoma City Thunder", "Conf": "West", "Playstyle Archetype": "Midrange-Heavy | Low-TOV", "wPSA": 113.8, "eFG%": 0.5392, "2P%": 0.5164, "3P%": 0.3675, "FT%": 0.7713, "AST%": 0.1429, "TOV%": 0.1008, "ASTD%": 0.539, "Rim Freq": 0.3152, "Mid Freq": 0.3621, "3PT Freq": 0.3233, "Rim Acc": 0.6117, "Mid Acc": 0.4305, "3PT Acc": 0.3711, "SFLD%": 0.0877, "AND1%": 0.2427, "fgOR%": 0.0466, "fgDR%": 0.1269, "STL%": 0.0136, "BLK%": 0.0097, "FOUL%": 0.0312, "Primary Offensive Engine": "Shai Gilgeous-Alexander (37.7% USG, 116.4 PSA)", "Top Glass Cleaner": "Isaiah Hartenstein (27.8% DR%, 10.7% OR%)"}, "UTA": {"Franchise": "Utah Jazz", "Conf": "West", "Playstyle Archetype": "High-Volume 3PT", "wPSA": 113.3, "eFG%": 0.5273, "2P%": 0.5147, "3P%": 0.3313, "FT%": 0.7792, "AST%": 0.1526, "TOV%": 0.1427, "ASTD%": 0.6665, "Rim Freq": 0.2103, "Mid Freq": 0.3719, "3PT Freq": 0.4166, "Rim Acc": 0.628, "Mid Acc": 0.453, "3PT Acc": 0.3328, "SFLD%": 0.1105, "AND1%": 0.2535, "fgOR%": 0.0458, "fgDR%": 0.121, "STL%": 0.0128, "BLK%": 0.0112, "FOUL%": 0.0347, "Primary Offensive Engine": "Keyonte George (29.2% USG, 118.1 PSA)", "Top Glass Cleaner": "Mohamed Bamba (19.8% DR%, 10.8% OR%)"}, "NOP": {"Franchise": "New Orleans Pelicans", "Conf": "West", "Playstyle Archetype": "Rim-Pressure", "wPSA": 113.2, "eFG%": 0.5158, "2P%": 0.5082, "3P%": 0.358, "FT%": 0.7891, "AST%": 0.1561, "TOV%": 0.1294, "ASTD%": 0.5803, "Rim Freq": 0.4274, "Mid Freq": 0.2712, "3PT Freq": 0.3014, "Rim Acc": 0.6024, "Mid Acc": 0.3539, "3PT Acc": 0.3579, "SFLD%": 0.1398, "AND1%": 0.2171, "fgOR%": 0.0503, "fgDR%": 0.1262, "STL%": 0.0172, "BLK%": 0.0093, "FOUL%": 0.0362, "Primary Offensive Engine": "Jeremiah Fears (26.9% USG, 99.4 PSA)", "Top Glass Cleaner": "Yves Missi (24.1% DR%, 14.4% OR%)"}, "BOS": {"Franchise": "Boston Celtics", "Conf": "East", "Playstyle Archetype": "High-Volume 3PT", "wPSA": 113.1, "eFG%": 0.5336, "2P%": 0.5053, "3P%": 0.383, "FT%": 0.8087, "AST%": 0.1897, "TOV%": 0.1234, "ASTD%": 0.6244, "Rim Freq": 0.2607, "Mid Freq": 0.3011, "3PT Freq": 0.4425, "Rim Acc": 0.6542, "Mid Acc": 0.4033, "3PT Acc": 0.3841, "SFLD%": 0.0921, "AND1%": 0.2349, "fgOR%": 0.0504, "fgDR%": 0.1243, "STL%": 0.0142, "BLK%": 0.0097, "FOUL%": 0.0301, "Primary Offensive Engine": "Jayson Tatum (35.0% USG, 112.1 PSA)", "Top Glass Cleaner": "Mitchell Robinson (17.9% DR%, 13.1% OR%)"}, "GSW": {"Franchise": "Golden State Warriors", "Conf": "West", "Playstyle Archetype": "High-Volume 3PT | Turnover-Prone", "wPSA": 112.9, "eFG%": 0.5296, "2P%": 0.5001, "3P%": 0.336, "FT%": 0.759, "AST%": 0.1852, "TOV%": 0.1456, "ASTD%": 0.7069, "Rim Freq": 0.2556, "Mid Freq": 0.2947, "3PT Freq": 0.451, "Rim Acc": 0.6344, "Mid Acc": 0.4034, "3PT Acc": 0.3378, "SFLD%": 0.1048, "AND1%": 0.1912, "fgOR%": 0.0527, "fgDR%": 0.1279, "STL%": 0.0151, "BLK%": 0.0117, "FOUL%": 0.0318, "Primary Offensive Engine": "Stephen Curry (33.6% USG, 145.5 PSA)", "Top Glass Cleaner": "Charles Bassey (23.7% DR%, 12.4% OR%)"}, "WAS": {"Franchise": "Washington Wizards", "Conf": "East", "Playstyle Archetype": "Midrange-Heavy | Low-TOV", "wPSA": 112.8, "eFG%": 0.5173, "2P%": 0.5026, "3P%": 0.3414, "FT%": 0.8004, "AST%": 0.1629, "TOV%": 0.1193, "ASTD%": 0.5862, "Rim Freq": 0.2762, "Mid Freq": 0.3507, "3PT Freq": 0.3705, "Rim Acc": 0.6591, "Mid Acc": 0.3765, "3PT Acc": 0.3441, "SFLD%": 0.1151, "AND1%": 0.1775, "fgOR%": 0.0374, "fgDR%": 0.1176, "STL%": 0.0135, "BLK%": 0.0104, "FOUL%": 0.0333, "Primary Offensive Engine": "Trae Young (27.1% USG, 115.0 PSA)", "Top Glass Cleaner": "Anthony Davis (20.2% DR%, 7.8% OR%)"}, "ORL": {"Franchise": "Orlando Magic", "Conf": "East", "Playstyle Archetype": "Midrange-Heavy", "wPSA": 112.7, "eFG%": 0.5223, "2P%": 0.5173, "3P%": 0.337, "FT%": 0.7821, "AST%": 0.193, "TOV%": 0.1405, "ASTD%": 0.638, "Rim Freq": 0.2365, "Mid Freq": 0.3588, "3PT Freq": 0.4047, "Rim Acc": 0.6808, "Mid Acc": 0.4071, "3PT Acc": 0.329, "SFLD%": 0.0935, "AND1%": 0.2065, "fgOR%": 0.0421, "fgDR%": 0.1247, "STL%": 0.0146, "BLK%": 0.0083, "FOUL%": 0.0337, "Primary Offensive Engine": "Franz Wagner (33.3% USG, 110.7 PSA)", "Top Glass Cleaner": "Wendell Carter (19.0% DR%, 8.1% OR%)"}, "SAC": {"Franchise": "Sacramento Kings", "Conf": "West", "Playstyle Archetype": "Midrange-Heavy", "wPSA": 112.2, "eFG%": 0.525, "2P%": 0.5177, "3P%": 0.3389, "FT%": 0.7831, "AST%": 0.1761, "TOV%": 0.1354, "ASTD%": 0.624, "Rim Freq": 0.2222, "Mid Freq": 0.4093, "3PT Freq": 0.3686, "Rim Acc": 0.6746, "Mid Acc": 0.4504, "3PT Acc": 0.3399, "SFLD%": 0.1043, "AND1%": 0.1921, "fgOR%": 0.0411, "fgDR%": 0.1271, "STL%": 0.0129, "BLK%": 0.0063, "FOUL%": 0.0336, "Primary Offensive Engine": "Darius Acuff (33.9% USG, 103.1 PSA)", "Top Glass Cleaner": "Domantas Sabonis (27.5% DR%, 12.8% OR%)"}, "IND": {"Franchise": "Indiana Pacers", "Conf": "East", "Playstyle Archetype": "Low-TOV", "wPSA": 111.6, "eFG%": 0.5186, "2P%": 0.5362, "3P%": 0.3314, "FT%": 0.7707, "AST%": 0.1707, "TOV%": 0.1174, "ASTD%": 0.6381, "Rim Freq": 0.3317, "Mid Freq": 0.3057, "3PT Freq": 0.3633, "Rim Acc": 0.6484, "Mid Acc": 0.4114, "3PT Acc": 0.3356, "SFLD%": 0.1032, "AND1%": 0.2732, "fgOR%": 0.0393, "fgDR%": 0.128, "STL%": 0.0121, "BLK%": 0.0074, "FOUL%": 0.0305, "Primary Offensive Engine": "Tyrese Haliburton (28.0% USG, 123.6 PSA)", "Top Glass Cleaner": "Ivica Zubac (24.8% DR%, 15.1% OR%)"}, "MIL": {"Franchise": "Milwaukee Bucks", "Conf": "East", "Playstyle Archetype": "High-Volume 3PT | Low-Efficiency", "wPSA": 111.3, "eFG%": 0.5256, "2P%": 0.5246, "3P%": 0.3504, "FT%": 0.7627, "AST%": 0.1663, "TOV%": 0.1386, "ASTD%": 0.6364, "Rim Freq": 0.3147, "Mid Freq": 0.2457, "3PT Freq": 0.4436, "Rim Acc": 0.6537, "Mid Acc": 0.379, "3PT Acc": 0.3486, "SFLD%": 0.0993, "AND1%": 0.2087, "fgOR%": 0.0536, "fgDR%": 0.1253, "STL%": 0.0125, "BLK%": 0.0107, "FOUL%": 0.0346, "Primary Offensive Engine": "Tyler Herro (27.8% USG, 120.2 PSA)", "Top Glass Cleaner": "Myles Turner (16.2% DR%, 6.5% OR%)"}, "TOR": {"Franchise": "Toronto Raptors", "Conf": "East", "Playstyle Archetype": "Midrange-Heavy | Low-Efficiency | Low-TOV", "wPSA": 111, "eFG%": 0.5235, "2P%": 0.5359, "3P%": 0.3203, "FT%": 0.7338, "AST%": 0.1788, "TOV%": 0.1079, "ASTD%": 0.6601, "Rim Freq": 0.292, "Mid Freq": 0.3499, "3PT Freq": 0.3561, "Rim Acc": 0.6398, "Mid Acc": 0.4427, "3PT Acc": 0.3185, "SFLD%": 0.1016, "AND1%": 0.2148, "fgOR%": 0.0515, "fgDR%": 0.1185, "STL%": 0.0154, "BLK%": 0.0097, "FOUL%": 0.0389, "Primary Offensive Engine": "Scottie Barnes (32.1% USG, 112.6 PSA)", "Top Glass Cleaner": "Jakob Poeltl (20.0% DR%, 9.7% OR%)"}, "ATL": {"Franchise": "Atlanta Hawks", "Conf": "East", "Playstyle Archetype": "Low-Efficiency", "wPSA": 110.4, "eFG%": 0.5161, "2P%": 0.5273, "3P%": 0.3171, "FT%": 0.7582, "AST%": 0.1788, "TOV%": 0.1242, "ASTD%": 0.6919, "Rim Freq": 0.3197, "Mid Freq": 0.2767, "3PT Freq": 0.4052, "Rim Acc": 0.6356, "Mid Acc": 0.4115, "3PT Acc": 0.3184, "SFLD%": 0.0913, "AND1%": 0.2634, "fgOR%": 0.0509, "fgDR%": 0.131, "STL%": 0.0178, "BLK%": 0.0079, "FOUL%": 0.0328, "Primary Offensive Engine": "Jalen Johnson (27.6% USG, 111.6 PSA)", "Top Glass Cleaner": "Jalen Johnson (21.3% DR%, 4.5% OR%)"}, "CHA": {"Franchise": "Charlotte Hornets", "Conf": "East", "Playstyle Archetype": "High-Volume 3PT | Low-Efficiency | Turnover-Prone", "wPSA": 106.9, "eFG%": 0.4971, "2P%": 0.4961, "3P%": 0.3152, "FT%": 0.8142, "AST%": 0.1598, "TOV%": 0.145, "ASTD%": 0.6063, "Rim Freq": 0.288, "Mid Freq": 0.2592, "3PT Freq": 0.4534, "Rim Acc": 0.6713, "Mid Acc": 0.3119, "3PT Acc": 0.3193, "SFLD%": 0.0872, "AND1%": 0.2391, "fgOR%": 0.0542, "fgDR%": 0.1352, "STL%": 0.0124, "BLK%": 0.0096, "FOUL%": 0.0315, "Primary Offensive Engine": "Coby White (33.6% USG, 109.8 PSA)", "Top Glass Cleaner": "Naz Reid (21.5% DR%, 3.7% OR%)"}}};
+const T=D.teams,G=D.games;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const T30=D.t30; let PL=null, PLm={}, RH=null;
+const TL=a=>`<a class="tl" href="#t-${a}">${a}</a>`;
+const pid=(n,t)=>slug(n)+'-'+t.toLowerCase();
+const PLk=(n,t)=>`<a class="pl" href="#p-${pid(n,t)}">${esc(n)}</a>`;
+const gid=g=>g.away+'-'+g.home;
+const od=o=>o>0?'+'+o:''+o;
+const sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1);
+const pct=x=>Math.round(x*100)+'%';
+const all=[];G.forEach(g=>g.picks.forEach(p=>all.push({...p,g})));
+all.sort((a,b)=>b.ev-a.ev);
+const units=all.reduce((s,p)=>s+p.units,0);
+const sides=G.filter(g=>Math.abs(g.proj+g.spread)>=1.5).length;
+document.getElementById('headline').textContent=`${all.length} plays on an 11-game slate`;
+const fav=G.filter(g=>Math.abs(g.proj)<Math.abs(g.spread)).length;
+document.getElementById('lede').textContent=`Injuries are the story tonight: Embiid, Jaylen Brown, Cunningham, Haliburton and Castle are all out. KB sees short-handed favorites as overpriced, likes Memphis getting points in Detroit and Dallas laying only 1.5 at home, and leans under in Indiana–Atlanta.`;
+document.getElementById('railTitle').textContent=`KB is shorter than the market on ${fav} of 11 favorites`;
+const best=all[0];
+document.getElementById('figs').innerHTML=[
+ [all.length,'plays'],[units.toFixed(1)+'u','total risk'],['+'+(best.ev*100).toFixed(0)+'%','top EV · '+esc(best.label),'hot'],[G.length-G.filter(g=>g.picks.length).length,'games passed']
+].map(([n,l,c])=>`<div class="fig1 ${c||''}"><span class="num">${n}</span><span>${l}</span></div>`).join('');
+document.getElementById('slip').innerHTML=all.map((p,i)=>`<div class="pk"><span class="rk">${i+1}</span>
+ <span class="lab">${esc(p.label)} <em>${od(p.odds)} · ${p.g.away} @ ${p.g.home}</em></span><span class="u">${p.units}u</span>
+ <div class="meta"><span>Win ${pct(p.prob)}</span><div class="evbar"><i style="width:${Math.min(100,p.ev/0.25*100)}%"></i></div><span style="color:var(--go);font-weight:700">EV +${(p.ev*100).toFixed(1)}%</span>${p.kind==='ml'?'<span class="tag">moneyline</span>':p.kind==='total'?'<span class="tag">total</span>':''}</div></div>`).join('');
+const X=v=>50+Math.max(-16,Math.min(16,v))/16*50;
+document.getElementById('rail').innerHTML=G.map(g=>{const m=-g.spread,k=g.proj,lo=Math.min(X(m),X(k)),hi=Math.max(X(m),X(k)),d=k-m;
+ return `<div class="rrow" title="Market ${sg(m)}, KB ${sg(k)}"><span class="m">${TL(g.away)} @ ${TL(g.home)}</span><div class="track"><div class="zero"></div><div class="seg" style="left:${lo}%;width:${hi-lo}%"></div><div class="dot mk" style="left:${X(m)}%"></div><div class="dot kb" style="left:${X(k)}%"></div></div><span class="d" style="color:${Math.abs(d)>=1.5?'var(--or)':'var(--mute)'}">${sg(d)}</span></div>`}).join('');
+const injHTML=t=>{const L=T[t].injuries;if(!L.length)return `<div class="eng">No injuries listed</div>`;
+ return `<div class="inj">${L.map(x=>`<div><span>${PLk(x.name,t)} <span class="st ${x.status==='Out'?'Out':'q'}">${esc(x.status)}</span></span><span class="eng">${x.hit>0?'−'+x.hit.toFixed(1)+' pts/100':'minimal'}</span></div>`).join('')}</div>`};
+const engHTML=t=>T[t].engines.map(e=>`${PLk(e.name,t)} ${e.usg.toFixed(0)}% usg / ${e.psa.toFixed(0)} PSA${e.q?' (Q)':''}`).join(' · ');
+document.getElementById('cards').innerHTML=G.map(g=>{const a=T[g.away],h=T[g.home];const hw=g.homeWin;
+ const spE=(g.proj+g.spread), toE=g.projT-g.total, wpE=hw-g.mktHomeWin;
+ return `<article class="card"><div class="when"><span>${g.time} PM ET</span><span>${esc(h.name.split(' ').slice(0,-1).join(' '))}</span></div>
+ <div class="tm"><span class="n">${TL(g.away)}<small>${a.rec}</small></span><span class="ml">${od(g.ml[0])}</span><span class="sc">${g.score[0]}</span>
+ <span class="n">${TL(g.home)}<small>${h.rec}</small></span><span class="ml">${od(g.ml[1])}</span><span class="sc">${g.score[1]}</span></div>
+ <div><div class="wp"><i style="width:${(1-hw)*100}%"></i><b style="width:${hw*100}%"></b></div><div class="wpl"><span>${g.away} ${pct(1-hw)}</span><span>KB win probability</span><span>${g.home} ${pct(hw)}</span></div></div>
+ <div class="scroll"><table><thead><tr><th></th><th>Market</th><th>KB</th><th>Edge</th></tr></thead><tbody>
+ <tr><td>${g.home} spread</td><td>${g.spread>0?'+':''}${g.spread}</td><td>${(-g.proj)>0?'+':''}${(-g.proj).toFixed(1)}</td><td class="${Math.abs(spE)>=1.5?'e':''}">${spE>=0?g.home:g.away} ${Math.abs(spE).toFixed(1)}</td></tr>
+ <tr><td>Total</td><td>${g.total}</td><td>${g.projT.toFixed(1)}</td><td class="${Math.abs(toE)>=3?'e':''}">${toE>=0?'Over':'Under'} ${Math.abs(toE).toFixed(1)}</td></tr>
+ <tr><td>${g.home} win</td><td>${pct(g.mktHomeWin)}</td><td>${pct(hw)}</td><td class="${Math.abs(wpE)>=.06?'e':''}">${(wpE>0?'+':'')+Math.round(wpE*100)}</td></tr></tbody></table></div>
+ <div class="chips">${g.picks.length?g.picks.map(p=>`<span class="chip">${esc(p.label)} ${od(p.odds)} · ${p.units}u</span>`).join(''):'<span class="chip pass">Pass: no edge</span>'}</div>
+ <a class="pvb" href="#g-${gid(g)}">Full matchup preview →</a>
+ <details><summary>Injuries & key players</summary>
+  <p style="margin:10px 0 0;font-weight:700">${g.away}</p>${injHTML(g.away)}<div class="eng" style="margin-top:4px">Engines: ${engHTML(g.away)}</div>
+  <p style="margin:12px 0 0;font-weight:700">${g.home}</p>${injHTML(g.home)}<div class="eng" style="margin-top:4px">Engines: ${engHTML(g.home)}</div>
+ </details></article>`}).join('');
+const f=v=>`<span class="${v>0?'pos':v<0?'neg':''}">${sg(v)}</span>`;
+document.getElementById('rt').innerHTML=Object.entries(T).sort((a,b)=>b[1].R-a[1].R).map(([k,t])=>`<tr><td><b>${TL(k)}</b> <span class="eng">${esc(t.style)}</span></td><td>${t.rec}</td><td>${f(t.recNet)}</td><td>${f(t.off)}</td><td>${f(t.def)}</td><td>${t.inj?'<span class="neg">−'+t.inj.toFixed(1)+'</span>':'0.0'}</td><td><b>${f(t.R)}</b></td></tr>`).join('');
+const PR=D.props||[];
+const why={
+ "Trey Murphy III":"Pelicans are without Murray, Mathurin and Herb Jones, so more spot-up volume runs through Murphy. He takes 49% of his shots from three and has hit 3+ in 4 of his last 5.",
+ "Coby White":"Plus money on the under. White is a scorer first (34% usage, 0.95 AST:Usg), and the under has cashed in 65% of his last 20. Risk: Schroder is out, which opens up some ball-handling.",
+ "Ausar Thompson":"The under has hit in 65% of his last 20 and 84% last season. Memphis ranks 5th at limiting assists. Cunningham being out raises his touches, but those come as drives rather than passes.",
+ "Ja'Kobe Walter":"The under has hit in 70% of his last 20, and he has just a 15.6% usage rate. San Antonio ranks 5th against this stat. Toronto's injuries raise his role, which is why the edge is modest.",
+ "John Collins":"Even money on a low-usage big (16%, 4% AST%). Memphis is 8th against this stat, and the under has hit 60% this season.",
+ "Alex Caruso":"Brooklyn ranks 23rd against this stat. OKC is thin with Jalen Williams, Wallace and Holmgren out, and the over has hit 65% of his last 20 and 67% this season.",
+ "Jared McCain":"Plus money against a Brooklyn defense ranked 26th. He has a 21.5% usage rate on a Thunder roster missing its second and third options.",
+ "Day'Ron Sharpe":"The under has hit in 65% of his last 20 and 71% last season. Oklahoma City is mid-pack against this stat, and Moritz Wagner being out doesn't add much to Sharpe's usage."
+};
+const pu=PR.reduce((s,p)=>s+p.units,0);
+document.getElementById('propsTitle').textContent=`Top player props: ${PR.length} with an edge`;
+document.getElementById('propsSub').textContent=`${D.propsAll} lines screened, best side per market kept. KB blends hit rates (season-weighted, small samples shrunk toward 50%), adds opponent rank and usage freed up by tonight's injuries, then prices against the odds. Total risk ${pu.toFixed(2)}u. Bars show how often this side has hit; the dashed line is the break-even rate.`;
+const HL={L5:'L5',L10:'L10',L20:'L20',H2H:'H2H',S26:"'26",S25:"'25"};
+document.getElementById('propList').innerHTML=PR.map((p,i)=>`<article class="pr">
+ <div><div class="who">${PLk(p.name,p.team)}<small>${TL(p.team)} · ${esc(p.game)}</small></div>
+ <div class="bet">${esc(p.prop)} <span>${od(p.odds)}</span></div></div>
+ <div class="rk2">${p.units}u<small>#${i+1}</small></div>
+ <div class="hits">${Object.entries(HL).map(([k,l])=>{const v=p.hits[k];return `<div class="hc"><b>${pct(v)}</b><div class="col" style="--be:${p.be*100}%"><i class="${v>=p.be?'hi':''}" style="height:${v*100}%"></i></div>${l}</div>`}).join('')}</div>
+ <p class="why">${esc(why[p.name]||'')}</p>
+ <div class="pmeta"><span>KB <strong>${pct(p.p)}</strong> vs break-even ${pct(p.be)}</span><span style="color:var(--go);font-weight:700">EV +${(p.ev*100).toFixed(1)}%</span><span>Opp rank ${p.rank}</span><span>${esc(p.ctx)}</span><span class="st2 res" id="pr-${slug(p.name+' '+p.prop)}" hidden></span></div>
+</article>`).join('');
+// ---------- live scores & results ----------
+const DATE=D.date, LIVE={}, PRES={};
+const dec=o=>o>0?1+o/100:1+100/-o;
+PR.forEach(p=>p.id=slug(p.name+' '+p.prop));
+function grade(p,g){const s=LIVE[gid(g)];if(!s||s.state==='pre'||s.as==null)return null;
+ const as=+s.as,hs=+s.hs,tok=p.label.split(' ');let v;
+ if(p.kind==='total'){const t=as+hs;v=tok[0]==='Over'?t-g.total:g.total-t}
+ else{const m=tok[0]===g.home?hs-as:as-hs;v=p.kind==='spread'?m+parseFloat(tok[1]):m}
+ return{st:v>0?'W':v<0?'L':'P',fin:s.state==='final'}}
+const pnl=(st,u,o)=>st==='W'?u*(dec(o)-1):st==='L'?-u:0;
+const fmtU=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(2)+'u';
+function renderLive(){
+ let w=0,l=0,pu=0,bu=0,anyLive=false,last=0,bw=0,bl=0;
+ document.getElementById('board').innerHTML=G.map(g=>{const s=LIVE[gid(g)]||{state:'pre'};
+  if(s.state==='live')anyLive=true; if(s.updatedAt)last=Math.max(last,Date.parse(s.updatedAt)||0);
+  const has=s.state!=='pre'&&s.as!=null, as=+s.as, hs=+s.hs;
+  const head=s.state==='live'?`<span>${esc(s.clock||'Live')}</span><span>LIVE</span>`:s.state==='final'?`<span>Final</span><span></span>`:`<span>${g.time} PM</span><span>KB ${g.score[0]}-${g.score[1]}</span>`;
+  const badges=g.picks.map(p=>{const r=grade(p,g);if(r&&r.fin){if(r.st==='W')bw++;if(r.st==='L')bl++;bu+=pnl(r.st,p.units,p.odds)}
+   const lab=r?(r.fin?{W:'Won',L:'Lost',P:'Push'}[r.st]:{W:'Winning',L:'Losing',P:'Even'}[r.st]):'';
+   return `<span class="st2 ${r?r.st:''}" title="${esc(p.label)} ${od(p.odds)}">${esc(p.label)}${lab?' · '+lab:''}</span>`}).join('');
+  return `<a class="tile" href="#g-${gid(g)}" aria-label="${g.away} at ${g.home} matchup preview"><div class="s ${s.state==='live'?'lv':''}">${head}</div>
+   <div class="r ${has&&as>hs?'lead':has?'trail':''}"><span>${g.away}</span><span>${has?as:''}</span></div>
+   <div class="r ${has&&hs>as?'lead':has?'trail':''}"><span>${g.home}</span><span>${has?hs:''}</span></div>
+   <div class="bp">${badges||'<span class="st2">No bet</span>'}</div><span class="pv">Preview →</span></a>`}).join('');
+ PR.forEach(p=>{const r=PRES[p.id];const el=document.getElementById('pr-'+p.id);if(!el)return;
+  if(!r){el.hidden=true;return} el.hidden=false;
+  if(r.result){if(r.result==='W')w++;if(r.result==='L')l++;pu+=pnl(r.result,p.units,p.odds)}
+  el.className='st2 res '+(r.result||'');
+  el.textContent=r.result?`${{W:'Won',L:'Lost',P:'Push'}[r.result]} · ${r.actual}`:`Now ${r.actual}`});
+ {const m=location.hash.match(/^#g-([A-Z]+-[A-Z]+)$/);if(m&&!document.getElementById('sheet').hidden&&LIVE[m[1]]){const mid=document.querySelector('.mh .mid');const s=LIVE[m[1]];if(mid&&s.state!=='pre'&&s.as!=null)mid.innerHTML=`<b>${s.as}–${s.hs}</b>${s.state==='final'?'Final':esc(s.clock||'Live')}`}}
+ document.getElementById('rBets').textContent=`${bw}-${bl}`;document.getElementById('rBu').textContent=(bw+bl)?fmtU(bu):'';
+ document.getElementById('rProps').textContent=`${w}-${l}`;document.getElementById('rPu').textContent=(w+l)?fmtU(pu):'';
+ try{renderPerf()}catch(e){}
+ document.getElementById('pulse').className='pulse'+(anyLive?' on':'');
+ if(last)document.getElementById('lvStatus').textContent=(anyLive?'Games in progress':'Scores')+' · updated '+new Date(last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+}
+renderLive();
+(()=>{
+ const st=document.getElementById('lvStatus');
+ const AB={NY:'NYK',SA:'SAS',NO:'NOP',GS:'GSW',UTAH:'UTA',WSH:'WAS'};
+ const ab=a=>AB[a]||a;
+ const EV={};let timer=null;
+ const STAT={'Three Pointers':['3PT'],'Points':['PTS'],'Assists':['AST'],'Rebounds':['REB'],'Pts':['PTS'],'Reb':['REB'],'Ast':['AST']};
+ function need(prop){const m=prop.replace(/^(Over|Under) [\d.]+ /,'');return m.split(' + ').flatMap(k=>STAT[k.trim()]||[])}
+ function statVal(labels,stats,k){const i=labels.indexOf(k);if(i<0)return null;const v=stats[i];return k==='3PT'?parseInt(String(v).split('-')[0]):parseFloat(v)}
+ async function box(eid,gameKey){try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${eid}`);if(!r.ok)return;const j=await r.json();
+  const fin=LIVE[gameKey]&&LIVE[gameKey].state==='final';
+  (j.boxscore&&j.boxscore.players||[]).forEach(tp=>{const s=tp.statistics&&tp.statistics[0];if(!s)return;
+   s.athletes.forEach(a=>{const nm=a.athlete&&a.athlete.displayName;PR.filter(p=>p.name===nm).forEach(p=>{
+    if(!a.stats||!a.stats.length){if(fin)PRES[p.id]={actual:'DNP',result:'P'};return}
+    const ks=need(p.prop);let tot=0;for(const k of ks){const v=statVal(s.labels,a.stats,k);if(v==null||isNaN(v))return;tot+=v}
+    const over=p.side==='Over',res=tot===p.line?'P':(over?tot>p.line:tot<p.line)?'W':'L';
+    PRES[p.id]=fin?{actual:tot,result:res}:{actual:tot}})})})}catch(e){}}
+ async function poll(){try{
+  const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${DATE.replace(/-/g,'')}`);
+  if(!r.ok)throw 0;const j=await r.json();let anyOpen=false;const now=new Date().toISOString();
+  (j.events||[]).forEach(e=>{const c=e.competitions[0];const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');
+   const key=ab(a.team.abbreviation)+'-'+ab(h.team.abbreviation);if(!G.some(g=>gid(g)===key))return;
+   const t=e.status.type,state=t.state==='post'?'final':t.state==='in'?'live':'pre';if(state!=='final')anyOpen=true;
+   LIVE[key]={state,as:state==='pre'?null:+a.score,hs:state==='pre'?null:+h.score,clock:state==='live'?t.shortDetail:'',updatedAt:now};EV[key]=e.id});
+  const props=new Set(PR.map(p=>{const g=G.find(g=>g.away===p.team||g.home===p.team);return g&&gid(g)}));
+  await Promise.all([...props].filter(k=>k&&EV[k]&&LIVE[k].state!=='pre').map(k=>box(EV[k],k)));
+  renderLive();clearTimeout(timer);if(anyOpen)timer=setTimeout(poll,30000);
+ }catch(e){st.textContent='Live scores can’t be reached right now. Retrying…';clearTimeout(timer);timer=setTimeout(poll,60000)}}
+ poll();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(timer);poll()}});
+ fetch('data/record.json').then(r=>r.ok?r.json():[]).then(rs=>{if(!rs.length)return;let W=0,L=0,U=0;rs.forEach(r=>{W+=r.w||0;L+=r.l||0;U+=r.units||0});
+  document.getElementById('rSeasonW').hidden=false;document.getElementById('rSeason').textContent=`${W}-${L} ${fmtU(U)}`}).catch(()=>{});
+})();
+// ---------- team & player pages ----------
+async function loadPL(){if(PL)return PL;const r=await fetch('data/players.json');PL=await r.json();PL.forEach(p=>PLm[p.id]=p);return PL}
+const col=(r,good=true)=>r==null?'var(--mk)':!good?'var(--ink)':r>=67?'var(--go)':r<=33?'var(--or)':'var(--ink)';
+function pb(lab,val,rank,good=true,fmt=v=>v){const ok=rank!=null&&rank>0;return `<div class="pb"><span>${lab}</span><div class="tr"><i style="width:${ok?Math.max(3,rank):0}%;background:${col(ok?rank:null,good)}"></i></div><span class="v">${val==null?'—':fmt(val)}</span><span class="r">${ok?ordinal(rank):'low vol.'}</span></div>`}
+const ordinal=n=>{n=Math.round(n);const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const P1=v=>v.toFixed(1)+'%', P0=v=>Math.round(v)+'%';
+function lgRank(k,team,low=false){const vs=Object.values(T30).map(x=>x[k]).sort((a,b)=>low?a-b:b-a);return vs.indexOf(T30[team][k])+1}
+function statusOf(name,team){const t=T[team];if(!t)return null;const x=t.injuries.find(i=>i.name===name);return x?x.status:null}
+function teamGame(a){return G.find(g=>g.away===a||g.home===a)}
+async function showTeam(a){const x=T30[a];if(!x)return false;await loadPL();const t=T[a],g=teamGame(a);
+ const roster=PL.filter(p=>p.t===a).sort((p,q)=>q.min-p.min);
+ const zb=(lab,f,ac)=>`<div class="zn">${lab}<b>${P0(f*100)}</b><span class="acc">${P0(ac*100)} FG</span></div>`;
+ const rk=(k,low)=>{const r=lgRank(k,a,low);return Math.round((30-r)/29*100)};
+ const row=(lab,k,low,fmt)=>pb(lab,x[k]*100,rk(k,low),true,fmt||P1).replace(/<span class="r">[^<]*<\/span>/,`<span class="r">${ordinal(lgRank(k,a,low))}/30</span>`);
+ document.getElementById('shCrumb').textContent=`${a} · team profile`;
+ document.getElementById('shBody').innerHTML=`<div class="sh-hero"><div class="k">${esc(x.Conf)}ern Conference · ${esc(x['Playstyle Archetype'])}</div><h1>${esc(x.Franchise)}</h1>
+ ${g?`<p class="sub" style="margin:0">Tonight: ${g.away===a?'at '+TL(g.home):'vs '+TL(g.away)} · ${g.time} PM ET · KB projects ${g.away} ${g.score[0]}–${g.score[1]} ${g.home}</p>`:'<p class="sub" style="margin:0">Not on tonight\'s slate.</p>'}
+ <div class="figs kp">${[[t?t.rec:'—','record'],[t?sg(t.R):'—','KB rating tonight'],[x.wPSA.toFixed(1),'wPSA · '+ordinal(lgRank('wPSA',a))],[P1(x['eFG%']*100),'eFG% · '+ordinal(lgRank('eFG%',a))]].map(([n,l])=>`<div class="fig1"><span class="num">${n}</span><span>${l}</span></div>`).join('')}</div></div>
+ <div class="sgrid">
+ <div class="blk"><h3>Shot diet</h3><p class="note">Share of shots by zone, with accuracy.</p><div class="zones" style="grid-template-columns:repeat(3,minmax(0,1fr))">${zb('Rim',x['Rim Freq'],x['Rim Acc'])}${zb('Mid-range',x['Mid Freq'],x['Mid Acc'])}${zb('Three',x['3PT Freq'],x['3PT Acc'])}</div>
+  <div style="margin-top:12px">${row('2P%','2P%')}${row('3P%','3P%')}${row('FT%','FT%')}</div></div>
+ <div class="blk"><h3>Four factors</h3><p class="note">League rank of 30, rotation players weighted by minutes and usage.</p>${row('eFG%','eFG%')}${row('Turnover rate','TOV%',true)}${row('Off. rebound share','fgOR%',false,P1)}${row('Shooting fouls drawn','SFLD%')}${row('Assist rate','AST%')}${row('Assisted FG','ASTD%')}</div>
+ <div class="blk"><h3>Defense & glass</h3><p class="note">Rotation averages per player.</p>${row('Steal rate','STL%',false,v=>v.toFixed(2)+'%')}${row('Block rate','BLK%',false,v=>v.toFixed(2)+'%')}${row('Def. rebound share','fgDR%')}${row('Foul rate','FOUL%',true,v=>v.toFixed(2)+'%')}</div>
+ <div class="blk"><h3>KB rating history</h3><p class="note" id="histNote">Saved each night the team plays. The line fills in as the season goes.</p><div class="fig hist" id="hist"></div></div>
+ <div class="blk wide"><h3>Rotation</h3><p class="note">${t?`Tonight's injuries take ${t.inj.toFixed(1)} pts/100 off the rating. `:''}Engine: ${esc(x['Primary Offensive Engine'])}. Glass: ${esc(x['Top Glass Cleaner'])}.</p>
+ <div class="scroll"><table><thead><tr><th>Player</th><th>Pos</th><th>GP</th><th>MPG</th><th>Usg</th><th>PSA</th><th>eFG</th><th>AST%</th><th>DR%</th><th>Tonight</th></tr></thead><tbody>
+ ${roster.map(p=>{const s=statusOf(p.n,a);return `<tr><td>${PLk(p.n,a)}</td><td>${p.pos}</td><td>${p.gp}</td><td>${p.mpg.toFixed(1)}</td><td>${p.off.Usage[0].toFixed(1)}</td><td>${p.off.PSA[0].toFixed(0)}</td><td>${p.acc['eFG%'][0].toFixed(1)}</td><td>${p.off['AST%'][0].toFixed(1)}</td><td>${p.def['fgDR%'][0].toFixed(1)}</td><td>${s?`<span class="st ${s==='Out'?'Out':'q'}">${esc(s)}</span>`:''}</td></tr>`}).join('')}
+ </tbody></table></div></div></div>`;
+ drawHist(a);return true}
+async function showPlayer(id){await loadPL();const p=PLm[id];if(!p)return false;const s=statusOf(p.n,p.t);const pr=PR.filter(x=>x.name===p.n);
+ const z=[['Rim','Rim'],['Short mid','Short Mid'],['Long mid','Long Mid'],['Corner 3','Corner Three'],['Above-break 3','Non Corner']];
+ document.getElementById('shCrumb').textContent=`${p.t} · player profile`;
+ document.getElementById('shBody').innerHTML=`<div class="sh-hero"><div class="k">${TL(p.t)} · ${esc(p.pos)} · age ${p.age}</div><h1>${esc(p.n)}</h1>
+ <p class="sub" style="margin:0">${s?`<span class="st ${s==='Out'?'Out':'q'}">${esc(s)}</span> tonight. `:''}${p.gp} games, ${p.mpg} minutes per game. Percentiles compare him to players at his position.</p>
+ <div class="figs kp">${[[p.off.Usage[0].toFixed(1)+'%','usage'],[p.off.PSA[0].toFixed(1),'points per 100 shots'],[p.acc['eFG%'][0].toFixed(1)+'%','eFG%'],[p.off['AST%'][0].toFixed(1)+'%','assist rate']].map(([n,l])=>`<div class="fig1"><span class="num">${n}</span><span>${l}</span></div>`).join('')}</div></div>
+ <div class="sgrid">
+ ${pr.length?`<div class="blk wide"><h3>Tonight's props</h3>${pr.map(x=>`<p style="margin:6px 0"><b>${esc(x.prop)}</b> ${od(x.odds)} · ${x.units}u · KB ${pct(x.p)} vs break-even ${pct(x.be)} · <a class="pl" href="#props">see card</a></p>`).join('')}</div>`:''}
+ <div class="blk wide"><h3>Shot chart</h3><p class="note">Share of his shots from each zone, with accuracy and its percentile.</p><div class="zones">${z.map(([l,k])=>{const f=p.freq[k],a=p.acc[k];return `<div class="zn">${l}<b>${f[0]==null?'—':P0(f[0])}</b><span class="acc" style="color:${col(a[1]>0?a[1]:null)}">${a[0]==null?'—':P0(a[0])} FG</span></div>`}).join('')}</div></div>
+ <div class="blk"><h3>Scoring & playmaking</h3>${pb('Usage',p.off.Usage[0],p.off.Usage[1],false,P1)}${pb('Points / 100 shots',p.off.PSA[0],p.off.PSA[1],true,v=>v.toFixed(1))}${pb('eFG%',p.acc['eFG%'][0],p.acc['eFG%'][1],true,P1)}${pb('Assist rate',p.off['AST%'][0],p.off['AST%'][1],true,P1)}${pb('AST : usage',p.off['AST:Usg'][0],p.off['AST:Usg'][1],true,v=>v.toFixed(2))}${pb('Turnover rate',p.off['TOV%'][0],p.off['TOV%'][1],true,P1)}</div>
+ <div class="blk"><h3>Getting to the line</h3>${pb('FT%',p.foul['FT%'][0],p.foul['FT%'][1],true,P1)}${pb('Shooting fouls drawn',p.foul['SFLD%'][0],p.foul['SFLD%'][1],true,P1)}${pb('And-one rate',p.foul['AND1%'][0],p.foul['AND1%'][1],true,P1)}${pb('Assisted FG',p.sho['ASTD% All'][0],p.sho['ASTD% All'][1],false,P0)}</div>
+ <div class="blk wide"><h3>Defense & rebounding</h3>${pb('Block rate',p.def['BLK%'][0],p.def['BLK%'][1],true,P1)}${pb('Steal rate',p.def['STL%'][0],p.def['STL%'][1],true,P1)}${pb('Foul rate',p.def['FOUL%'][0],p.def['FOUL%'][1],true,P1)}${pb('Off. rebound %',p.def['fgOR%'][0],p.def['fgOR%'][1],true,P1)}${pb('Def. rebound %',p.def['fgDR%'][0],p.def['fgDR%'][1],true,P1)}</div>
+ </div>`;return true}
+function drawHist(a){const el=document.getElementById('hist');if(!el)return;
+ const pts=(RH||[]).filter(r=>r.teams&&r.teams[a]).map(r=>({d:r.id,v:r.teams[a].R})).sort((x,y)=>x.d<y.d?-1:1);
+ if(!pts.length){el.innerHTML=`<p class="note">Tonight: ${T[a]?sg(T[a].R):'not rated'}. Nightly history appears here.</p>`;return}
+ const W=el.clientWidth||400,H=150,m={l:34,r:12,t:12,b:22},lo=Math.min(-6,...pts.map(p=>p.v)),hi=Math.max(6,...pts.map(p=>p.v));
+ const x=i=>m.l+(pts.length===1?(W-m.l-m.r)/2:i/(pts.length-1)*(W-m.l-m.r)),y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ el.innerHTML=`<svg width="${W}" height="${H}"><line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(0)+4}" text-anchor="end" font-size="12" fill="var(--mute)">0</text>
+ <polyline fill="none" stroke="var(--or)" stroke-width="2.5" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--or)"/><text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${p.d.slice(5)}</text>`).join('')}
+ <text x="${x(pts.length-1)}" y="${y(pts.at(-1).v)-9}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${sg(pts.at(-1).v)}</text></svg>`}
+
+async function showGame(key){const g=G.find(x=>gid(x)===key);if(!g)return false;await loadPL();
+ const A=g.away,H=g.home,ta=T[A],th=T[H],xa=T30[A],xh=T30[H],s=LIVE[key]||{state:'pre'};
+ const fav=g.proj>=0?H:A, mfav=-g.spread>=0?H:A, ps=Math.abs(g.proj), ms=Math.abs(g.spread);
+ const has=s.state!=='pre'&&s.as!=null;
+ const mid=has?`<b>${s.as}–${s.hs}</b>${s.state==='final'?'Final':esc(s.clock||'Live')}`:`<b>${g.time}</b>PM ET`;
+ // storyline
+ const outs=t=>T[t].injuries.filter(i=>i.status==='Out'&&i.hit>0.3).map(i=>i.name);
+ const qs=t=>T[t].injuries.filter(i=>/Questionable|Doubtful/.test(i.status)&&i.hit>0.3).map(i=>i.name+(i.status==='Doubtful'?' (doubtful)':''));
+ const arch=t=>T30[t]['Playstyle Archetype'].toLowerCase().split(' | ').join(', ');
+ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+ const st=[];
+ st.push(`${ps<1?`KB sees a coin flip (${fav} by ${ps.toFixed(1)})`:`KB makes ${fav} a ${ps.toFixed(1)}-point favorite`} and projects ${A} ${g.score[0]}, ${H} ${g.score[1]}. The market has ${mfav} by ${ms}, so ${Math.abs(ps-ms)<1&&fav===mfav?'the two views are close':`KB is ${fav===mfav&&ps<ms?'lower on':'higher on'} ${fav===mfav?mfav:'the underdog'} by ${Math.abs(g.proj+g.spread).toFixed(1)} points`}.`);
+ [A,H].forEach(t=>{const o=outs(t),q=qs(t);if(!o.length&&!q.length)return;let x=o.length?`${T30[t].Franchise.split(' ').at(-1)} are without ${list(o)}.`:'';if(q.length)x+=`${x?' ':''}${list(q)} ${q.length>1?'are':'is'} uncertain.`;st.push(`${x} KB docks them ${T[t].inj.toFixed(1)} points per 100 possessions.`)});
+ st.push(`Stylistically, ${A} is ${arch(A)} (${Math.round(xa['3PT Freq']*100)}% of shots from three, ${Math.round(xa['Rim Freq']*100)}% at the rim), while ${H} is ${arch(H)} (${Math.round(xh['3PT Freq']*100)}% threes, ${Math.round(xh['Rim Freq']*100)}% rim). KB's total is ${g.projT.toFixed(1)} against a posted ${g.total}.`);
+ // edges: offense of X vs defense of Y
+ const R=(k,t,low)=>lgRank(k,t,low);
+ const E=[];
+ const add=(who,txt,score)=>E.push({who,txt,score});
+ [[A,H],[H,A]].forEach(([o,d])=>{
+  const ef=R('eFG%',o),dr=R('fgDR%',d),or=R('fgOR%',o),tv=R('TOV%',o,true),stl=R('STL%',d),sf=R('SFLD%',o),fl=R('FOUL%',d,true);
+  if(ef<=10)add(o,`${o}'s shooting (${(T30[o]['eFG%']*100).toFixed(1)}% eFG, ${ordinal(ef)} in the league) is the best unit on the floor.`,11-ef);
+  if(or<=12&&dr>=18)add(o,`${o} crashes the offensive glass (${ordinal(or)}) against a ${d} rotation that ranks ${ordinal(dr)} in defensive rebounding. Expect second chances.`,(dr-or)/2);
+  if(stl<=10&&tv>=18)add(d,`${d}'s hands (${ordinal(stl)} in steal rate) meet a ${o} offense that ranks ${ordinal(tv)} in ball security.`,(tv-stl)/2);
+  if(sf<=10&&fl>=18)add(o,`${o} draws shooting fouls (${ordinal(sf)}) against a foul-prone ${d} defense (${ordinal(fl)}). Free throws should favor ${o}.`,(fl-sf)/2);
+  if(tv<=6)add(o,`${o} protects the ball (${ordinal(tv)} in turnover rate), which limits ${d}'s transition chances.`,7-tv);
+ });
+ E.sort((a,b)=>b.score-a.score);
+ const tape=[['KB rating',t=>T[t].R,v=>sg(v),false,true],['Shot quality (wPSA)',t=>T30[t].wPSA,v=>v.toFixed(1)],['eFG%',t=>T30[t]['eFG%']*100,P1],['3P%',t=>T30[t]['3P%']*100,P1],['Rim FG%',t=>T30[t]['Rim Acc']*100,P1],['Turnover rate',t=>T30[t]['TOV%']*100,P1,true],['Off. rebound',t=>T30[t]['fgOR%']*100,P1],['Def. rebound',t=>T30[t]['fgDR%']*100,P1],['Steal rate',t=>T30[t]['STL%']*100,v=>v.toFixed(2)+'%'],['Shooting fouls drawn',t=>T30[t]['SFLD%']*100,P1],['FT%',t=>T30[t]['FT%']*100,P1]];
+ const tapeHTML=tape.map(([lab,f,fmt,low,rel])=>{const va=f(A),vh=f(H),all=rel?Object.values(T).map(x=>x.R):Object.keys(T30).map(f),lo=Math.min(...all),hi=Math.max(...all),sc=v=>8+(v-lo)/(hi-lo||1)*92;
+  const aw=low?va<vh:va>vh,hw=low?vh<va:vh>va;
+  return `<div class="tr2"><span class="v">${fmt(va)}</span><div class="bar l"><i class="${aw?'w':''}" style="width:${sc(va)}%"></i></div><span class="lab">${lab}</span><div class="bar"><i class="${hw?'w':''}" style="width:${sc(vh)}%"></i></div><span class="v r">${fmt(vh)}</span></div>`}).join('');
+ const players=t=>{const out=new Set(T[t].injuries.filter(i=>i.status==='Out').map(i=>i.name));
+  return PL.filter(p=>p.t===t&&p.mpg>=20&&!out.has(p.n)).sort((p,q)=>q.off.Usage[0]*q.mpg-p.off.Usage[0]*p.mpg).slice(0,4).map(p=>{const s2=statusOf(p.n,t);
+   return `<div class="kpl"><span class="n2">${PLk(p.n,t)}${s2?` <span class="st q">${esc(s2)}</span>`:''}</span><span>${p.mpg} mpg</span><span class="s3">${p.off.Usage[0].toFixed(1)}% usage · ${p.off.PSA[0].toFixed(0)} pts/100 shots · ${p.acc['eFG%'][0].toFixed(1)}% eFG · ${p.off['AST%'][0].toFixed(1)}% AST</span></div>`}).join('')};
+ const gp=PR.filter(p=>p.team===A||p.team===H);
+ const injL=t=>T[t].injuries.length?T[t].injuries.map(i=>`<div class="kpl"><span>${PLk(i.name,t)} <span class="st ${i.status==='Out'?'Out':'q'}">${esc(i.status)}</span></span><span class="eng">${i.hit>0?'−'+i.hit.toFixed(1)+' pts/100':'minimal'}</span></div>`).join(''):'<p class="note">No injuries listed.</p>';
+ document.getElementById('shCrumb').textContent=`${A} @ ${H} · matchup preview`;
+ document.getElementById('shBody').innerHTML=`
+ <div class="mh"><div class="side"><a class="tl ab" href="#t-${A}">${A}</a><span class="fr"><span class="fn">${esc(xa.Franchise)} · </span>${ta.rec}</span><span class="fr">ML ${od(g.ml[0])}</span></div>
+  <div class="mid">${mid}</div>
+  <div class="side r"><a class="tl ab" href="#t-${H}">${H}</a><span class="fr"><span class="fn">${esc(xh.Franchise)} · </span>${th.rec}</span><span class="fr">ML ${od(g.ml[1])}</span></div></div>
+ <div><div class="wp"><i style="width:${(1-g.homeWin)*100}%"></i><b style="width:${g.homeWin*100}%"></b></div><div class="wpl"><span>${A} ${pct(1-g.homeWin)}</span><span>KB win probability</span><span>${H} ${pct(g.homeWin)}</span></div></div>
+ <div class="sgrid">
+  <div class="blk wide"><h3>The KB read</h3><div class="chips" style="margin:8px 0 12px">${g.picks.length?g.picks.map(p=>`<span class="chip">${esc(p.label)} ${od(p.odds)} · ${p.units}u · EV +${(p.ev*100).toFixed(1)}%</span>`).join(''):'<span class="chip pass">Pass: no edge at these prices</span>'}</div>
+   <div class="story">${st.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+   <div class="scroll"><table><thead><tr><th></th><th>Market</th><th>KB</th></tr></thead><tbody><tr><td>${H} spread</td><td>${g.spread>0?'+':''}${g.spread}</td><td>${(-g.proj)>0?'+':''}${(-g.proj).toFixed(1)}</td></tr><tr><td>Total</td><td>${g.total}</td><td>${g.projT.toFixed(1)}</td></tr><tr><td>Projected score</td><td>—</td><td>${A} ${g.score[0]} · ${H} ${g.score[1]}</td></tr></tbody></table></div></div>
+  <div class="blk wide tape"><h3>Tale of the tape</h3><p class="note">${A} left, ${H} right. Orange marks the better side. Bars are scaled to the league range.</p>${tapeHTML}</div>
+  <div class="blk"><h3>Where it's won</h3><p class="note">Strength-on-weakness matchups from the league ranks.</p><div class="edges">${E.length?E.slice(0,4).map(e=>`<div class="edge"><span class="who">${e.who}</span><p>${esc(e.txt)}</p></div>`).join(''):'<p class="note">No lopsided unit matchups; this one comes down to shot-making.</p>'}</div></div>
+  <div class="blk"><h3>Props in this game</h3>${gp.length?gp.map(p=>`<div class="kpl"><span class="n2">${PLk(p.name,p.team)}</span><span>${p.units}u</span><span class="s3">${esc(p.prop)} ${od(p.odds)} · KB ${pct(p.p)} vs ${pct(p.be)} break-even</span></div>`).join(''):'<p class="note">No props with an edge in this game.</p>'}</div>
+  <div class="blk"><h3>${A}: who to watch</h3><div class="kp2">${players(A)}</div></div>
+  <div class="blk"><h3>${H}: who to watch</h3><div class="kp2">${players(H)}</div></div>
+  <div class="blk"><h3>${A} injuries</h3>${injL(A)}</div>
+  <div class="blk"><h3>${H} injuries</h3>${injL(H)}</div>
+ </div>`;return true}
+
+// ---------- model history & trends ----------
+let HIST=[]; const PF={type:'all',team:'all',res:'all'};
+function setHistory(a){HIST=Array.isArray(a)?a:[];renderPerf()}
+function resolved(){return HIST.map(b=>{if(b.result||b.date!==DATE)return b;let st=null;
+ if(b.kind==='prop'){const r=PRES[b.pid];st=r&&r.result||null}else{const g=G.find(x=>gid(x)===b.game);const p=g&&g.picks.find(x=>x.label===b.label);const r=p&&grade(p,g);st=r&&r.fin?r.st:null}
+ return st?{...b,result:st,pnl:pnl(st,b.units,b.odds),live:true}:b})}
+function agg(list,kf){const m={};list.forEach(b=>{const ks=[].concat(kf(b)).filter(k=>k!=null);ks.forEach(k=>{const a=m[k]||(m[k]={k,n:0,w:0,l:0,p:0,u:0,risk:0,ev:0,pend:0});
+ if(!b.result){a.pend++;return}a.n++;a[b.result.toLowerCase()]++;a.u+=b.pnl;a.risk+=b.units;a.ev+=b.ev})});
+ return Object.values(m).sort((x,y)=>y.u-x.u||y.n-x.n)}
+const roi=a=>a.risk?a.u/a.risk:0;
+const roiS=r=>`<span class="${r>0?'pos':r<0?'neg':''}">${r>=0?'+':'−'}${Math.abs(r*100).toFixed(1)}%</span>`;
+const signU=x=>`<span class="${x>0?'pos':x<0?'neg':''}">${fmtU(x)}</span>`;
+function aggTable(rows,label){if(!rows.length)return '<p class="note">Nothing yet.</p>';
+ return `<table class="ptab"><thead><tr><th>${label}</th><th>Record</th><th>Win %</th><th>Units</th><th>ROI</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${esc(a.k)}</td><td class="wl">${a.w}-${a.l}${a.p?'-'+a.p:''}${a.pend?` <span class="eng">+${a.pend} open</span>`:''}</td><td>${a.n?pct(a.w/Math.max(1,a.w+a.l)):'—'}</td><td>${a.n?signU(a.u):'—'}</td><td>${a.n?roiS(roi(a)):'—'}</td></tr>`).join('')}</tbody></table>`}
+const TYPE={spread:'Spread',total:'Total',ml:'Moneyline',prop:'Player prop'};
+const SIDE=b=>({fav:'Favorite',dog:'Underdog',over:'Over',under:'Under'})[b.side];
+const EVO=['3–6% EV','6–10% EV','10–15% EV','15%+ EV'];
+const EVB=b=>b.ev>=0.15?'15%+ EV':b.ev>=0.10?'10–15% EV':b.ev>=0.06?'6–10% EV':'3–6% EV';
+function kpis(R){const g=R.filter(b=>b.result),w=g.filter(b=>b.result==='W').length,l=g.filter(b=>b.result==='L').length,u=g.reduce((s,b)=>s+b.pnl,0),risk=g.reduce((s,b)=>s+b.units,0);
+ return {g,w,l,p:g.length-w-l,u,risk,open:R.length-g.length,days:new Set(R.map(b=>b.date)).size}}
+function cumPts(R){const by={};R.filter(b=>b.result).forEach(b=>{by[b.date]=(by[b.date]||0)+b.pnl});let c=0;return Object.keys(by).sort().map(d=>({d,v:(c+=by[d])}))}
+function lineChart(el,pts){if(!el)return;if(!pts.length){el.innerHTML='<div class="empty">The chart starts after tonight\'s first graded bets.</div>';return}
+ const W=el.clientWidth||500,H=el.clientHeight||190,m={l:40,r:16,t:16,b:24},vs=[0,...pts.map(p=>p.v)],lo=Math.min(...vs),hi=Math.max(...vs,lo+1);
+ const x=i=>m.l+(pts.length===1?(W-m.l-m.r)/2:i/(pts.length-1)*(W-m.l-m.r)),y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ const last=pts.at(-1).v,c=last>=0?'var(--go)':'var(--or)';
+ el.innerHTML=`<svg width="${W}" height="${H}"><line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(0)+4}" text-anchor="end" font-size="12" fill="var(--mute)">0u</text>
+ ${pts.length>1?`<polygon fill="${c}" fill-opacity=".12" points="${x(0)},${y(0)} ${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')} ${x(pts.length-1)},${y(0)}"/><polyline fill="none" stroke="${c}" stroke-width="2.5" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>`:''}
+ ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="${c}"/>`).join('')}
+ ${pts.filter((p,i)=>pts.length<8||i%Math.ceil(pts.length/6)===0||i===pts.length-1).map(p=>`<text x="${x(pts.indexOf(p))}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${p.d.slice(5)}</text>`).join('')}
+ <text x="${x(pts.length-1)}" y="${y(last)-10}" text-anchor="${pts.length>1?'end':'middle'}" font-size="14" font-weight="700" fill="${c}">${fmtU(last)}</text></svg>`}
+function figsHTML(k){return [[`${k.w}-${k.l}${k.p?'-'+k.p:''}`,'record'],[k.g.length?fmtU(k.u):'—','units','hot'],[k.risk?((k.u/k.risk*100>=0?'+':'')+(k.u/k.risk*100).toFixed(1)+'%'):'—','ROI'],[k.open,'bets open']].map(([n,l,c])=>`<div class="fig1 ${c&&k.g.length?(k.u>=0?'':'hot'):''}"><span class="num" style="${c&&k.g.length?`color:${k.u>=0?'var(--go)':'var(--or)'}`:''}">${n}</span><span>${l}</span></div>`).join('')}
+function renderPerf(){const R=resolved(),k=kpis(R);
+ const fe=document.getElementById('perfFigs');if(!fe)return;
+ fe.innerHTML=figsHTML(k);
+ document.getElementById('perfSub').textContent=k.g.length?`${k.g.length} bets graded across ${k.days} night${k.days>1?'s':''}. Every KB bet is logged; results update live as games finish.`:`Tracking starts tonight: ${R.length} bets logged and waiting on results. Results update live as games finish.`;
+ lineChart(document.getElementById('perfChart'),cumPts(R));
+ document.getElementById('perfType').innerHTML=aggTable(agg(R,b=>TYPE[b.kind]),'Type');
+ if(location.hash==='#perf'&&!document.getElementById('sheet').hidden)showPerf()}
+function showPerf(){const R=resolved(),k=kpis(R);
+ const teams=[...new Set(R.flatMap(b=>[b.team,b.opp]).filter(Boolean))].sort();
+ const F=R.filter(b=>(PF.type==='all'||b.kind===PF.type)&&(PF.team==='all'||b.team===PF.team||b.opp===PF.team||b.game.split('-').includes(PF.team))&&(PF.res==='all'||(PF.res==='open'?!b.result:b.result===PF.res)));
+ const cal=[[0,.5,'Under 50%'],[.5,.55,'50–55%'],[.55,.6,'55–60%'],[.6,1,'60%+']].map(([a,z,l])=>{const s=R.filter(b=>b.result&&b.result!=='P'&&b.prob>=a&&b.prob<z);return{l,n:s.length,pred:s.length?s.reduce((x,b)=>x+b.prob,0)/s.length:(a+Math.min(z,.7))/2,act:s.length?s.filter(b=>b.result==='W').length/s.length:null}});
+ const opt=(id,cur,vals)=>`<select id="${id}">${vals.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('')}</select>`;
+ document.getElementById('shCrumb').textContent='Model history & trends';
+ document.getElementById('shBody').innerHTML=`<div class="sh-hero"><div class="k">KB Bets · every bet since ${R.length?R.map(b=>b.date).sort()[0]:DATE}</div><h1>Model history & trends</h1>
+ <p class="sub" style="margin:0">${k.g.length?`${k.g.length} graded bets, ${k.open} open. ROI is units won per unit risked.`:`No bets graded yet. Tonight's ${R.length} bets fill this page in as games finish, and it keeps growing with every slate.`}</p>
+ <div class="figs kp">${figsHTML(k)}</div></div>
+ <div class="sgrid">
+ <div class="blk wide"><h3>Profit over time</h3><div class="fig hist" id="pChart2" style="height:220px"></div></div>
+ <div class="blk"><h3>By bet type</h3><div class="scroll">${aggTable(agg(R,b=>TYPE[b.kind]),'Type')}</div></div>
+ <div class="blk"><h3>By side</h3><p class="note">Favorites vs underdogs on sides; overs vs unders on totals and props.</p><div class="scroll">${aggTable(agg(R,SIDE),'Side')}</div></div>
+ <div class="blk"><h3>By edge size</h3><p class="note">If the model is sharp, bigger edges should win more.</p><div class="scroll">${aggTable(agg(R,EVB).sort((a,b)=>EVO.indexOf(a.k)-EVO.indexOf(b.k)),'KB edge')}</div></div>
+ <div class="blk"><h3>Home vs away</h3><div class="scroll">${aggTable(agg(R.filter(b=>b.venue),b=>b.venue==='home'?'Home team':'Road team'),'Venue')}</div></div>
+ <div class="blk"><h3>By market</h3><div class="scroll">${aggTable(agg(R,b=>b.market),'Market')}</div></div>
+ <div class="blk"><h3>Calibration</h3><p class="note">KB's predicted win chance (grey) vs how often those bets actually won (orange).</p><div class="cal">${cal.map(c=>`<div class="calr"><span>${c.l}</span><div class="tk"><i style="width:${c.pred*100}%"></i>${c.act!=null?`<b style="left:${c.act*100}%"></b>`:''}</div><span class="eng">${c.n?`${pct(c.act)} of ${c.n}`:'no bets yet'}</span></div>`).join('')}</div></div>
+ <div class="blk wide"><h3>By team</h3><p class="note">Every bet involving the team: backing them, fading them, and their games' totals.</p><div class="scroll">${aggTable(agg(R,b=>b.game.split('-')),'Team')}</div></div>
+ <div class="blk wide"><h3>Bet log</h3><div class="flt"><label>Type${opt('fType',PF.type,[['all','All types'],['spread','Spread'],['total','Total'],['ml','Moneyline'],['prop','Player prop']])}</label><label>Team${opt('fTeam',PF.team,[['all','All teams'],...teams.map(t=>[t,t])])}</label><label>Result${opt('fRes',PF.res,[['all','All'],['W','Won'],['L','Lost'],['P','Push'],['open','Open']])}</label></div>
+ <div class="scroll"><table class="ptab"><thead><tr><th>Bet</th><th>Date</th><th>Odds</th><th>Units</th><th>KB</th><th>EV</th><th>Result</th><th>P/L</th></tr></thead><tbody>
+ ${F.length?F.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.ev-a.ev).map(b=>`<tr><td style="white-space:normal;min-width:12em">${esc(b.label)} <span class="eng">${esc(b.game.replace('-',' @ '))}</span></td><td>${b.date.slice(5)}</td><td>${od(b.odds)}</td><td>${b.units}</td><td>${pct(b.prob)}</td><td>+${(b.ev*100).toFixed(1)}%</td><td><span class="rs ${b.result||'pend'}">${b.result?({W:'Won',L:'Lost',P:'Push'})[b.result]:'Open'}</span></td><td>${b.result?signU(b.pnl):'—'}</td></tr>`).join(''):'<tr><td colspan="8" class="eng">No bets match these filters.</td></tr>'}
+ </tbody></table></div></div></div>`;
+ lineChart(document.getElementById('pChart2'),cumPts(R));
+ [['fType','type'],['fTeam','team'],['fRes','res']].forEach(([id,k])=>document.getElementById(id).onchange=e=>{PF[k]=e.target.value;const y=document.getElementById('sheet').scrollTop;showPerf();document.getElementById('sheet').scrollTop=y});
+ return true}
+fetch('data/bets.json').then(r=>r.ok?r.json():[]).then(setHistory).catch(()=>{});
+const sheet=document.getElementById('sheet');let lastY=0;
+async function route(){const h=location.hash.slice(1);let ok=false;
+ if(h==='perf')ok=showPerf();else if(h.startsWith('g-'))ok=await showGame(h.slice(2).toUpperCase());else if(h.startsWith('t-'))ok=await showTeam(h.slice(2).toUpperCase());else if(h.startsWith('p-'))ok=await showPlayer(h.slice(2));
+ if(ok){if(sheet.hidden)lastY=scrollY;sheet.hidden=false;sheet.scrollTop=0;document.body.style.overflow='hidden'}
+ else if(!sheet.hidden){sheet.hidden=true;document.body.style.overflow='';scrollTo(0,lastY)}}
+document.getElementById('back').onclick=()=>{history.length>1&&/^#[tp]-/.test(location.hash)?history.back():(location.hash='')};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)document.getElementById('back').click()});
+addEventListener('hashchange',route);route();
+fetch('data/ratings.json').then(r=>r.ok?r.json():[]).then(a=>{RH=a.map(x=>({id:x.date,...x}));const m=location.hash.match(/^#t-(\w+)/);if(m&&!sheet.hidden)drawHist(m[1].toUpperCase())}).catch(()=>{});
+}
+</script>
+
+</body></html>
